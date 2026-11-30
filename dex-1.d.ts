@@ -2339,9 +2339,13 @@ export namespace Dex {
 
         static ["catch"](future: Future, callback: FutureCallback): Future;
 
+        static catch_future(prerequisite: Future, next: Future): Future;
+
         static catch_loop(future: Future, callback: FutureCallback): Future;
 
         static ["finally"](future: Future, callback: FutureCallback): Future;
+
+        static finally_future(prerequisite: Future, next: Future): Future;
 
         static finally_loop(future: Future, callback: FutureCallback): Future;
 
@@ -2386,6 +2390,8 @@ export namespace Dex {
         static select(future: Future, position: number): Future;
 
         static then(future: Future, callback: FutureCallback): Future;
+
+        static then_future(prerequisite: Future, next: Future): Future;
 
         static then_loop(future: Future, callback: FutureCallback): Future;
 
@@ -3808,15 +3814,28 @@ export namespace Dex {
      * to {@link GLib.ThreadPool}.
      * 
      * The threads managed by {@link Dex.ThreadPool} do not contain a
-     * {@link Dex.Scheduler} which means that you cannot await
-     * futures or schedule {@link Dex.Block} from a worker thread.
+     * {@link Dex.Scheduler} which means that you cannot await futures.
+     * 
+     * Use {@link Dex.Block.new} to create a block on a thread-pool
+     * thread when necessary so that you may specify a scheduler instead
+     * of using {@link Dex.Future.then}, {@link Dex.Future.catch},
+     * {@link Dex.Future.finally} or similar.
      * 
      * Threads are created up-front from {@link Dex.ThreadPool.new}.
      * 
+     * Releasing the last pool reference begins a non-blocking drain. Use
+     * {@link Dex.ThreadPool.close} to wait for shutdown to complete.
+     * 
      * {@link Dex.ThreadPool} primarily exists for situations where you are
      * using blocking external libraries and want to avoid calling
-     * {@link Dex.thread_spawn} without any sort of queuing or bounding
+     * {@link Dex.thread_spawn} without any sort of queuing or restriction
      * on the permitted concurrency.
+     * 
+     * Before 1.3, a thread-pool worker would wait for the returned
+     * {@link Dex.Future} from the worker to complete before yielding
+     * the thread back to the pool. Since 1.3, the worker becomes immediately
+     * available but {@link Dex.ThreadPool.close} with a request to drain
+     * will continue to wait for those futures to complete.
      * @gir-type Class
      * @since 1.2
      */
@@ -3841,6 +3860,16 @@ export namespace Dex {
         // Methods
         /**
          * Begins shutting down the pool and prevents new submissions.
+         * 
+         * {@link Dex.ThreadPoolShutdownMode.DRAIN} runs all accepted callbacks.
+         * {@link Dex.ThreadPoolShutdownMode.CANCEL_QUEUED} rejects callbacks still in the queue
+         * with {@link Dex.Error.SEMAPHORE_CLOSED}. Already claimed callbacks continue in
+         * either mode.
+         * 
+         * Shutdown waits for started callbacks and their returned futures to complete.
+         * 
+         * The first close request determines the policy. Further calls return the same
+         * future even after shutdown completes.
          * @param mode shutdown policy for queued work
          * @returns a future that resolves when shutdown completes
          */
@@ -3856,8 +3885,14 @@ export namespace Dex {
         /**
          * Queues blocking work to run on one of the pool's reusable threads.
          * 
-         * Callback data is freed on the submitting thread's scheduler, or the default
-         * scheduler if there is none. This may happen after the future completes.
+         * The returned future adopts the value or error of the future returned by
+         * `thread_func`. Returning `null` resolves to `true`. The worker can run another
+         * job as soon as `thread_func` returns, without waiting for its future.
+         * 
+         * Callback data remains alive until the returned result completes, even if the
+         * submission future is dropped or discarded. It is freed on the submitting
+         * thread's scheduler, or the default scheduler if there is none. Destruction
+         * may happen after the submission future completes.
          * 
          * The provided `thread_name` is applied to the returned future using
          * `dex_future_set_static_name()` so that tracing and debugging tools can
