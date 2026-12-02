@@ -28,41 +28,59 @@ export namespace Xmlb {
 
 
     /**
+     * The kind of opcode.
      * @gir-type Enum
+     * @since 0.1.1
      */
     enum OpcodeKind {
         /**
-         * Unknown opcode
+         * Unknown opcode.
+         * @since 0.1.1
          */
         UNKNOWN = 0,
         /**
-         * A literal integer value
+         * A literal integer value.
+         * @since 0.1.1
          */
         INTEGER = 1,
         /**
-         * A literal text value
+         * A literal text value.
+         * @since 0.1.1
          */
         TEXT = 2,
         /**
-         * An operator
+         * An operator.
+         * @since 0.1.1
          */
         FUNCTION = 5,
+        /**
+         * A bound value, not yet assigned.
+         * @since 0.1.4
+         */
         BOUND_UNSET = 8,
         /**
-         * A bound integer value
+         * A bound integer value.
+         * @since 0.1.4
          */
         BOUND_INTEGER = 9,
         /**
-         * A bound text value
+         * A bound text value.
+         * @since 0.1.4
          */
         BOUND_TEXT = 10,
         /**
-         * An indexed text value
+         * An indexed text value.
+         * @since 0.1.4
          */
         INDEXED_TEXT = 3,
+        /**
+         * A boolean value.
+         * @since 0.1.11
+         */
         BOOLEAN = 17,
         /**
-         * An bound indexed text value
+         * A bound indexed text value.
+         * @since 0.3.12
          */
         BOUND_INDEXED_TEXT = 11,
     }
@@ -76,7 +94,7 @@ export namespace Xmlb {
 
     /**
      * The compile-time micro version
-     * @default 29
+     * @default 30
      */
     const MICRO_VERSION: number;
 
@@ -103,7 +121,8 @@ export namespace Xmlb {
     function opcode_kind_to_string(kind: OpcodeKind): string;
 
     /**
-     * Escapes XPath control sequences such as newlines, tabs, and forward slashes.
+     * Escapes XPath control sequences such as backslashes, newlines, tabs, and
+     * forward slashes.
      * @param str string, e.g. `app/org.gnome.ghex/x86_64/stable`
      * @returns new string that is safe to use for queries
      * @since 0.1.2
@@ -174,36 +193,44 @@ export namespace Xmlb {
     }
 
     /**
-     * The flags for converting to XML.
+     * The flags for compiling the silo.
      * @gir-type Flags
+     * @since 0.1.0
      */
     enum BuilderCompileFlags {
         /**
-         * No extra flags to use
+         * No extra flags to use.
+         * @since 0.1.0
          */
         NONE = 0,
         /**
-         * Only load native languages
+         * Only load native languages.
+         * @since 0.1.0
          */
         NATIVE_LANGS = 2,
         /**
-         * Ignore invalid files without an error
+         * Ignore invalid files without an error.
+         * @since 0.1.0
          */
         IGNORE_INVALID = 4,
         /**
-         * Only store a single language
+         * Only store a single language.
+         * @since 0.1.0
          */
         SINGLE_LANG = 8,
         /**
-         * Watch the XMLB file for changes
+         * Watch the XMLB file for changes.
+         * @since 0.1.0
          */
         WATCH_BLOB = 16,
         /**
-         * Ignore the cache GUID value
+         * Ignore the cache GUID value.
+         * @since 0.1.7
          */
         IGNORE_GUID = 32,
         /**
-         * Require at most one root node
+         * Require at most one root node.
+         * @since 0.3.4
          */
         SINGLE_ROOT = 64,
     }
@@ -212,61 +239,77 @@ export namespace Xmlb {
     /**
      * The flags used when building a node.
      * @gir-type Flags
+     * @since 0.1.0
      */
     enum BuilderNodeFlags {
         /**
-         * No extra flags to use
+         * No extra flags to use.
+         * @since 0.1.0
          */
         NONE = 0,
         /**
-         * Do not include this node in the silo
+         * Do not include this node in the silo.
+         * @since 0.1.0
          */
         IGNORE = 1,
         /**
-         * Assume the node CDATA is already valid
+         * Assume the node CDATA is already valid.
+         * @since 0.1.0
          */
         LITERAL_TEXT = 2,
         /**
-         * If the node has leading text
+         * If the node has leading text.
+         * @since 0.1.12
          */
         HAS_TEXT = 4,
         /**
-         * If the node has trailing text
+         * If the node has trailing text.
+         * @since 0.1.12
          */
         HAS_TAIL = 8,
         /**
-         * Tokenize and fold text to ASCII (Since: 0.3.1)
+         * Tokenize and fold text to ASCII.
+         * @since 0.3.1
          */
         TOKENIZE_TEXT = 16,
         /**
-         * Strip leading and trailing spaces from text (Since:
-         * 0.3.4)
+         * Strip leading and trailing spaces from text.
+         * @since 0.3.4
          */
         STRIP_TEXT = 32,
+        /**
+         * The node was added with `xb_builder_source_set_info()`.
+         * @since 0.3.30
+         */
+        IS_INFO = 64,
     }
 
 
     /**
-     * The flags for converting to XML.
+     * The flags used for loading the builder source.
      * @gir-type Flags
+     * @since 0.1.0
      */
     enum BuilderSourceFlags {
         /**
-         * No extra flags to use
+         * No extra flags to use.
+         * @since 0.1.0
          */
         NONE = 0,
         /**
-         * Do not attempt to repair XML whitespace
+         * Do not attempt to repair XML whitespace.
+         * @since 0.1.0
          */
         LITERAL_TEXT = 1,
         /**
-         * Watch the source file for changes
+         * Watch the source file for changes.
+         * @since 0.1.0
          */
         WATCH_FILE = 2,
         /**
-         * Watch the directory containing the source file for
-         * changes (for example, if watching all the sources in a directory — this allows the file monitors
-         * to be shared)
+         * Watch the directory containing the source file for changes (for example, if watching all
+         * the sources in a directory — this allows the file monitors to be shared).
+         * @since 0.2.0
          */
         WATCH_DIRECTORY = 4,
     }
@@ -319,35 +362,42 @@ export namespace Xmlb {
     /**
      * The flags for converting to XML.
      * @gir-type Flags
+     * @since 0.1.0
      */
     enum NodeExportFlags {
         /**
-         * No extra flags to use
+         * No extra flags to use.
+         * @since 0.1.0
          */
         NONE = 0,
         /**
-         * Add an XML header to the data
+         * Add an XML header to the data.
+         * @since 0.1.0
          */
         ADD_HEADER = 1,
         /**
-         * Split up children with a newline
+         * Split up children with a newline.
+         * @since 0.1.0
          */
         FORMAT_MULTILINE = 2,
         /**
-         * Indent the XML by child depth
+         * Indent the XML by child depth.
+         * @since 0.1.0
          */
         FORMAT_INDENT = 4,
         /**
-         * Include the siblings when converting
+         * Include the siblings when converting.
+         * @since 0.1.0
          */
         INCLUDE_SIBLINGS = 8,
         /**
-         * Only export the children of the node
+         * Only export the children of the node.
+         * @since 0.1.0
          */
         ONLY_CHILDREN = 16,
         /**
-         * If node has no children, collapse open and close
-         * tags
+         * If node has no children, collapse open and close tags.
+         * @since 0.2.2
          */
         COLLAPSE_EMPTY = 32,
     }
@@ -363,28 +413,42 @@ export namespace Xmlb {
      *  X X X X X X X
      *        8 4 2 1
      * @gir-type Flags
+     * @since 0.1.4
      */
     enum OpcodeFlags {
+        /**
+         * No flags set.
+         * @since 0.1.4
+         */
         UNKNOWN = 0,
         /**
-         * Integer value set
+         * Integer value set.
+         * @since 0.1.4
          */
         INTEGER = 1,
         /**
-         * Text value set
+         * Text value set.
+         * @since 0.1.4
          */
         TEXT = 2,
         /**
-         * An operator
+         * An operator.
+         * @since 0.1.4
          */
         FUNCTION = 4,
         /**
-         * A bound value, assigned later
+         * A bound value, assigned later.
+         * @since 0.1.4
          */
         BOUND = 8,
+        /**
+         * Boolean value set.
+         * @since 0.1.11
+         */
         BOOLEAN = 16,
         /**
-         * Tokenized text
+         * Tokenized text.
+         * @since 0.3.1
          */
         TOKENIZED = 32,
     }
@@ -393,26 +457,32 @@ export namespace Xmlb {
     /**
      * The flags used for queries.
      * @gir-type Flags
+     * @since 0.1.6
      */
     enum QueryFlags {
         /**
-         * No extra flags to use
+         * No extra flags to use.
+         * @since 0.1.6
          */
         NONE = 0,
         /**
-         * Optimize the query when possible
+         * Optimize the query when possible.
+         * @since 0.1.6
          */
         OPTIMIZE = 1,
         /**
-         * Use the indexed parameters
+         * Use the indexed parameters.
+         * @since 0.1.6
          */
         USE_INDEXES = 2,
         /**
-         * Reverse the results order
+         * Reverse the results order.
+         * @since 0.1.15
          */
         REVERSE = 4,
         /**
-         * Always cache the {@link Xmlb.Node} objects
+         * Always cache the {@link Xmlb.Node} objects.
+         * @since 0.2.0
          */
         FORCE_NODE_CACHE = 8,
     }
@@ -421,18 +491,22 @@ export namespace Xmlb {
     /**
      * The flags for loading a silo.
      * @gir-type Flags
+     * @since 0.1.0
      */
     enum SiloLoadFlags {
         /**
-         * No extra flags to use
+         * No extra flags to use.
+         * @since 0.1.0
          */
         NONE = 0,
         /**
-         * No not check header signature
+         * Do not check header signature.
+         * @since 0.1.0
          */
         NO_MAGIC = 1,
         /**
-         * Watch the XMLB file for changes
+         * Watch the XMLB file for changes.
+         * @since 0.1.0
          */
         WATCH_BLOB = 2,
     }
@@ -441,26 +515,32 @@ export namespace Xmlb {
     /**
      * The flags used when profiling a silo.
      * @gir-type Flags
+     * @since 0.1.1
      */
     enum SiloProfileFlags {
         /**
-         * No extra flags to use
+         * No extra flags to use.
+         * @since 0.1.1
          */
         NONE = 0,
         /**
-         * Output profiling as debug
+         * Output profiling as debug.
+         * @since 0.1.1
          */
         DEBUG = 1,
         /**
-         * Save profiling in an appended string
+         * Save profiling in an appended string.
+         * @since 0.1.1
          */
         APPEND = 2,
         /**
-         * Save XPATH queries
+         * Save XPATH queries.
+         * @since 0.1.1
          */
         XPATH = 4,
         /**
-         * Output the machine optimizer as debug
+         * Output the machine optimizer as debug.
+         * @since 0.3.1
          */
         OPTIMIZER = 8,
     }
@@ -519,7 +599,7 @@ export namespace Xmlb {
         /**
          * Adds a locale to the builder. Locales added first will be prioritised over
          * locales added later.
-         * @param locale a locale, e.g. "en_US"
+         * @param locale a locale in POSIX form, e.g. "en_US"
          * @since 0.1.0
          */
         add_locale(locale: string): void;
@@ -1494,6 +1574,13 @@ export namespace Xmlb {
          * @since 0.1.0
          */
         get_text_as_uint(): number;
+
+        /**
+         * Gets if the node was added using `xb_builder_source_set_info()`.
+         * @returns `true` if the node, or any of its parents, was added as info
+         * @since 0.3.30
+         */
+        is_info(): boolean;
 
         /**
          * Searches the silo using an XPath query, returning up to `limit` results.
