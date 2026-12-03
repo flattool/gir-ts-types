@@ -5260,6 +5260,11 @@ export class VariantType<S extends string = any> {
      * The subdirectories may not be created by the test harness; as with normal
      * calls to functions like {@link GLib.get_user_cache_dir}, the caller must
      * be prepared to create the directory if it doesn’t exist.
+     * 
+     * On Windows, the `G_DBUS_COOKIE_SHA1_KEYRING_DIR` environment variable is also
+     * set to a subdirectory of the temporary directory, as the keyring used by GIO
+     * for D-Bus authentication is in the profile folder of the user, and not in the
+     * home directory.
      * @since 2.60
      * @default isolate_dirs
      */
