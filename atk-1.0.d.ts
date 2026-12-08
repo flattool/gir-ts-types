@@ -1617,7 +1617,7 @@ export namespace Atk {
      * application compile time, rather than from the library linked
      * against at application run time.
      * @since 2.7.4
-     * @default 26017
+     * @default 26018
      */
     const BINARY_AGE: number;
 
@@ -1644,7 +1644,7 @@ export namespace Atk {
      * application compile time, rather than from the library linked
      * against at application run time.
      * @since 2.7.4
-     * @default 7
+     * @default 8
      */
     const MICRO_VERSION: number;
 

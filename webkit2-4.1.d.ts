@@ -1687,7 +1687,7 @@ export namespace WebKit2 {
      * Like `webkit_get_micro_version()`, but from the headers used at
      * application compile time, rather than from the library linked
      * against at application run time.
-     * @default 3
+     * @default 4
      */
     const MICRO_VERSION: number;
 
@@ -1998,7 +1998,7 @@ export namespace WebKit2 {
          */
         NONE = 0,
         /**
-         * Suggest spell checking
+         * Suggest spell checking. Note that when this hint is missing, spell checking is disabled.
          */
         SPELLCHECK = 1,
         /**
