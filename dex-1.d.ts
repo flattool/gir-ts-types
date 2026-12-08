@@ -778,6 +778,29 @@ export namespace Dex {
     function find_program_in_path(program: string): Future;
 
     /**
+     * Estimates how many CPU-intensive tasks can usefully run in parallel.
+     * 
+     * On Linux, this counts distinct physical cores represented in the calling
+     * thread's CPU affinity mask. Hardware threads sharing a core count as one,
+     * even when only some of that core's hardware threads are allowed. If CPU
+     * topology is unavailable, it counts logical CPUs in the affinity mask.
+     * On other platforms, or if affinity cannot be queried, it falls back to
+     * {@link GLib.get_num_processors}. The result is always at least one.
+     * 
+     * The result includes capacity for the calling thread. It neither reserves
+     * a core for the main thread nor imposes a thread pool size limit. CPU quotas
+     * and competing workloads are not accounted for, so this is a sizing hint,
+     * not a guarantee of CPU availability or optimal performance.
+     * 
+     * This function does not create threads or require {@link Dex.init}. It queries
+     * the calling thread's current affinity on each call and may read CPU topology
+     * files. Use it when configuring parallel work rather than in a hot path.
+     * @returns an estimate of available parallelism, at least one
+     * @since 1.3
+     */
+    function get_available_parallelism(): number;
+
+    /**
      * Gets the major version number equivalent to `DEX_MAJOR_VERSION`
      * at compile time of libdex.
      * @since 1.1
@@ -1161,12 +1184,34 @@ export namespace Dex {
     /**
      * Use this when running on a thread spawned with `dex_thread_spawn()` and
      * you need to block the thread until `future` has resolved or rejected.
+     * 
+     * This function fails if the calling thread has a {@link Dex.Scheduler}.
+     * See {@link Dex.thread_wait_for_unsafe} to allow blocking a scheduler thread.
      * @param future a {@link Dex.Future}
      * @returns `true` if `future` resolved, otherwise `false` and `error` is   set to the rejection.
      * @since 1.0
      * @throws GLib.Error
      */
     function thread_wait_for(future: Future): boolean;
+
+    /**
+     * Blocks the calling thread until `future` has resolved or rejected.
+     * 
+     * Unlike {@link Dex.thread_wait_for}, this function allows blocking a thread
+     * running a {@link Dex.Scheduler}. It does not iterate the thread's main
+     * context or dispatch scheduler work, including when called from a fiber.
+     * 
+     * The caller must ensure that completing `future` does not require work on
+     * the blocked thread. This includes callbacks needed to propagate completion.
+     * Otherwise, this function will deadlock. No deadlock detection is performed.
+     * Use {@link Dex.Future.await} when running on a fiber to suspend the fiber
+     * while allowing its scheduler to continue running.
+     * @param future a {@link Dex.Future}
+     * @returns `true` if `future` resolved, otherwise `false` and `error` is   set to the rejection.
+     * @since 1.3
+     * @throws GLib.Error
+     */
+    function thread_wait_for_unsafe(future: Future): boolean;
 
     /**
      * @param tls_connection a {@link Gio.TlsConnection}

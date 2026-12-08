@@ -11887,7 +11887,8 @@ export class VariantType<S extends string = any> {
      * 2. {@link GLib.SpawnFlags.LEAVE_DESCRIPTORS_OPEN} is set, or we can use
      *    `posix_spawn_file_actions_addclosefrom_np()` and there are no FD mappings
      * 3. {@link GLib.SpawnFlags.SEARCH_PATH_FROM_ENVP} is not set
-     * 4. `working_directory` is `null`
+     * 4. `working_directory` is `null`, or we can use
+     *    `posix_spawn_file_actions_addchdir_np()`
      * 5. `child_setup` is `null`
      * 6. The program is of a recognised binary format, or has a shebang.
      *    Otherwise, GLib will have to execute the program through the

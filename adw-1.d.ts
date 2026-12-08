@@ -4668,12 +4668,13 @@ export namespace Adw {
         set activatableWidget(val: Gtk.Widget | null);
 
         /**
-         * Thebody widget of the row.
+         * The body widget of the row.
          * 
          * <picture>
          *   <source srcset="https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1-latest/action-row-body-dark.png" media="(prefers-color-scheme: dark)">
          *   <img src="https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1-latest/action-row-body.png" alt="action-row-body">
          * </picture>
+         * @since 1.11
          */
         get body(): Gtk.Widget | null;
         set body(val: Gtk.Widget | null);
@@ -4825,6 +4826,7 @@ export namespace Adw {
         /**
          * Gets the body widget of `self`.
          * @returns the body widget of `self`
+         * @since 1.11
          */
         get_body(): Gtk.Widget | null;
 
@@ -4889,6 +4891,7 @@ export namespace Adw {
          *   <img src="https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1-latest/action-row-body.png" alt="action-row-body">
          * </picture>
          * @param body the body widget
+         * @since 1.11
          */
         set_body(body: Gtk.Widget | null): void;
 
@@ -27921,7 +27924,7 @@ export namespace Adw {
      *               <property name="content">
      *                 <!-- put your content here -->
      *               </property>
-     *             <object>
+     *             </object>
      *           </property>
      *         </object>
      *       </property>
