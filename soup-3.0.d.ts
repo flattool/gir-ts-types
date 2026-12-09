@@ -2811,7 +2811,7 @@ export namespace Soup {
          * @param realm an auth realm name
          * @param password the password for `username` in `realm`
          */
-        static encode_password(username: string, realm: string, password: string): string;
+        static encode_password(username: string, realm: string, password: string): string | null;
 
         // Methods
         /**

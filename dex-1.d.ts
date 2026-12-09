@@ -79,6 +79,8 @@ export namespace Dex {
 
         static NO_RESULT: number;
 
+        static OBJECT_DISPOSED: number;
+
         // Constructors
         constructor(options: { message: string; code: number });
     }
@@ -340,6 +342,22 @@ export namespace Dex {
      * @since 0.4
      */
     function dbus_connection_send_message_with_reply(connection: Gio.DBusConnection, message: Gio.DBusMessage, flags: Gio.DBusSendMessageFlags, timeout_msec: number): [Future, number];
+
+    /**
+     * Creates and asynchronously initializes a {@link Gio.DBusProxy}.
+     * 
+     * The future completes after the proxy has loaded its initial properties
+     * and connected its signals, as requested by `flags`. Discarding the last
+     * dependent cancels initialization.
+     * @param connection a {@link Gio.DBusConnection}
+     * @param flags flags controlling proxy initialization
+     * @param info expected interface information, or `null`
+     * @param name a unique or well-known bus name, or `null` for a peer connection
+     * @param object_path the remote object's path
+     * @param interface_name the remote interface's name
+     * @returns a future resolving to a {@link Gio.DBusProxy}
+     */
+    function dbus_proxy_new(connection: Gio.DBusConnection, flags: Gio.DBusProxyFlags, info: Gio.DBusInterfaceInfo | null, name: string | null, object_path: string, interface_name: string): Future;
 
     /**
      * Wraps {@link Gio.DtlsConnection.close_async}.
@@ -2376,11 +2394,11 @@ export namespace Dex {
         // Constructors
         _init(...args: any[]): void;
 
-        static all_race(futures: Future[]): Future;
+        static all_race(futures: Future[] | null): Future;
 
-        static all(futures: Future[]): Future;
+        static all(futures: Future[] | null): Future;
 
-        static any(futures: Future[]): Future;
+        static any(futures: Future[] | null): Future;
 
         static ["catch"](future: Future, callback: FutureCallback): Future;
 
@@ -2394,7 +2412,7 @@ export namespace Dex {
 
         static finally_loop(future: Future, callback: FutureCallback): Future;
 
-        static first(futures: Future[]): Future;
+        static first(futures: Future[] | null): Future;
 
         static new_enum(enum_type: GObject.GType, enum_value: number): Future;
 
@@ -2426,6 +2444,8 @@ export namespace Dex {
 
         static new_for_value(value: GObject.Value | any): Future;
 
+        static new_for_weak_object(value: GObject.Object): Future;
+
         static new_infinite(): Future;
 
         static new_take_object(value: GObject.Object | null): Future;
@@ -2439,6 +2459,8 @@ export namespace Dex {
         static then_future(prerequisite: Future, next: Future): Future;
 
         static then_loop(future: Future, callback: FutureCallback): Future;
+
+        static with_cancellable(future: Future, cancellable: Gio.Cancellable | null): Future;
 
         static with_deadline(future: Future, deadline: bigint | number): Future;
 
@@ -3169,6 +3191,7 @@ export namespace Dex {
         /**
          * Acquires one permit from `limiter`.
          * 
+         * Acquisition completes without dispatching a scheduler or main context.
          * The returned future resolves to `true` when a permit has been acquired. Call
          * {@link Dex.Limiter.release} exactly once for each resolved acquisition.
          * 
@@ -3793,7 +3816,9 @@ export namespace Dex {
      * 
      * Cancellation is stronger than ordinary discard-driven cleanup: calling
      * {@link Dex.TaskGroup.cancel} cancels all tracked children, including nested
-     * task groups, and completes the task group with a cancellation error. When
+     * task groups, and completes the task group with a cancellation error. Thread
+     * pool jobs that have already started retain their eventual value or error;
+     * cancellation prevents queued jobs from starting. When
      * {@link Dex.TaskGroup.close} is used instead, the task group resolves only
      * after every tracked future has resolved or rejected.
      * 
@@ -3933,6 +3958,9 @@ export namespace Dex {
          * The returned future adopts the value or error of the future returned by
          * `thread_func`. Returning `null` resolves to `true`. The worker can run another
          * job as soon as `thread_func` returns, without waiting for its future.
+         * 
+         * {@link Dex.TaskGroup.cancel} cancels jobs that have not started. Once a
+         * worker claims a job, it completes with the worker's value or error instead.
          * 
          * Callback data remains alive until the returned result completes, even if the
          * submission future is dropped or discarded. It is freed on the submitting
