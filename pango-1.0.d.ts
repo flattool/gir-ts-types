@@ -238,6 +238,10 @@ export namespace Pango {
          * font width ({@link Pango.AttrInt}). Since: 1.58
          */
         WIDTH = 38,
+        /**
+         * whether to skip glyph ink when drawing underlines and overlines ({@link Pango.AttrInt}). Since: 1.59
+         */
+        SKIP_INK = 39,
     }
 
 
@@ -1268,6 +1272,34 @@ export namespace Pango {
     /**
      * @gir-type Enum
      */
+    export namespace SkipInk {
+        export const $gtype: GObject.GType<SkipInk>;
+    }
+
+    /**
+     * Controls whether underlines and overlines avoid glyph ink.
+     * @gir-type Enum
+     * @since 1.59
+     */
+    enum SkipInk {
+        /**
+         * Draw continuous decorations
+         */
+        NONE = 0,
+        /**
+         * Skip glyph ink where appropriate for the script
+         */
+        AUTO = 1,
+        /**
+         * Skip glyph ink regardless of the script
+         */
+        ALL = 2,
+    }
+
+
+    /**
+     * @gir-type Enum
+     */
     export namespace Stretch {
         export const $gtype: GObject.GType<Stretch>;
     }
@@ -2109,6 +2141,17 @@ export namespace Pango {
     function attr_size_new_absolute(size: number): Attribute;
 
     /**
+     * Create a new attribute to control ink skipping for
+     * underlines and overlines.
+     * 
+     * See [CSS text-decoration-skip-ink](https://www.w3.org/TR/css-text-decor-4/#text-decoration-skip-ink-property)
+     * @param skip_ink the skip-ink policy
+     * @returns the newly allocated   {@link Pango.Attribute}, which should be freed with   {@link Pango.Attribute.destroy}
+     * @since 1.59
+     */
+    function attr_skip_ink_new(skip_ink: SkipInk): Attribute;
+
+    /**
      * Create a new font stretch attribute.
      * @param stretch the stretch
      * @returns the newly allocated   {@link Pango.Attribute}, which should be freed with   {@link Pango.Attribute.destroy}
@@ -2540,7 +2583,7 @@ export namespace Pango {
      * @param cached_iter cached attribute iterator
      * @param embedding_levels one embedding level   for each character in `text`
      * @returns newly allocated items in logical order
-     * @since 1.60
+     * @since 1.59
      */
     function itemize_with_base_dir_and_embedding_levels(context: Context, base_dir: Direction, text: string, start_index: number, length: number, attrs: AttrList | null, cached_iter: AttrIterator | null, embedding_levels: Uint8Array | string): Item[];
 
@@ -3374,13 +3417,15 @@ export namespace Pango {
          */
         ROUND_POSITIONS = 1,
         /**
-         * The shaped text is not at the start of
-         *   the paragraph. Since 1.60
+         * The shaped text is not at the start of the paragraph.
+         * 
+         * Since 1.59
          */
         NOT_START_OF_PARAGRAPH = 4,
         /**
-         * The shaped text is not at the end of the
-         *   paragraph. Since 1.60
+         * The shaped text is not at the end of the paragraph.
+         * 
+         * Since 1.59
          */
         NOT_END_OF_PARAGRAPH = 8,
     }

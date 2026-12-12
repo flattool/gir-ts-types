@@ -3805,22 +3805,21 @@ export namespace Dex {
     /**
      * A structured scope for related {@link Dex.Future} instances.
      * 
-     * A task group owns the futures added to it until the group is closed or
-     * cancelled. The group itself is also a {@link Dex.Future}, so callers can
-     * await the scope to learn when all tracked futures have finished.
+     * A task group owns the futures added to it until they complete. The group is
+     * also a {@link Dex.Future}, so callers can await all tracked work.
      * 
      * Use {@link Dex.TaskGroup.add} to attach futures explicitly, or pass `NULL`
      * to {@link Dex.TaskGroup.add} after pushing a thread-default group with
      * {@link Dex.TaskGroup.push_thread_default}. Close the group with
      * {@link Dex.TaskGroup.close} once no more futures will be added.
      * 
-     * Cancellation is stronger than ordinary discard-driven cleanup: calling
-     * {@link Dex.TaskGroup.cancel} cancels all tracked children, including nested
-     * task groups, and completes the task group with a cancellation error. Thread
-     * pool jobs that have already started retain their eventual value or error;
-     * cancellation prevents queued jobs from starting. When
-     * {@link Dex.TaskGroup.close} is used instead, the task group resolves only
-     * after every tracked future has resolved or rejected.
+     * {@link Dex.TaskGroup.cancel} requests cancellation of all tracked children,
+     * including nested task groups. The group rejects with a cancellation error
+     * after its children complete. Running fibers finish through their normal exit
+     * path, and running thread pool jobs retain their eventual value or error.
+     * Queued thread pool jobs can be cancelled before they start.
+     * {@link Dex.TaskGroup.close} completes after every tracked future has resolved
+     * or rejected.
      * 
      * Developer note: always pair {@link Dex.TaskGroup.push_thread_default} with
      * {@link Dex.TaskGroup.pop_thread_default} on the same thread, and prefer
@@ -3863,7 +3862,7 @@ export namespace Dex {
 
         /**
          * Close the group to new tasks.
-         * @returns a {@link Dex.Future} that resolves when all the   collected futures have resolved or rejected.
+         * @returns a {@link Dex.Future} that completes when all the   collected futures have resolved or rejected.
          * @since 1.2
          */
         close(): Future;

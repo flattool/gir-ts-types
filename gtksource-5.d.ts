@@ -12612,6 +12612,8 @@ export namespace GtkSource {
             "notify::size": (pspec: GObject.ParamSpec) => void;
             "notify::size-points": (pspec: GObject.ParamSpec) => void;
             "notify::size-set": (pspec: GObject.ParamSpec) => void;
+            "notify::skip-ink": (pspec: GObject.ParamSpec) => void;
+            "notify::skip-ink-set": (pspec: GObject.ParamSpec) => void;
             "notify::stretch": (pspec: GObject.ParamSpec) => void;
             "notify::stretch-set": (pspec: GObject.ParamSpec) => void;
             "notify::strikethrough": (pspec: GObject.ParamSpec) => void;

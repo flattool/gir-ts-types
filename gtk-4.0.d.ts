@@ -7650,6 +7650,12 @@ export interface Builder {
          * @since 4.26
          */
         SVG_CONTINUOUS = 33554432,
+        /**
+         * Make GtkSvg ignore various size limits for recursion
+         * and loop counts.
+         * @since 4.26
+         */
+        SVG_UNLIMITED = 67108864,
     }
 
 
@@ -116288,17 +116294,18 @@ export interface Builder {
      * including [animations](https://svgwg.org/specs/animations/), with some
      * exceptions.
      * 
-     * Among the graphical elements, `<textPath>` and `<foreignObject>` are
-     * not supported.
+     * Among the graphical elements `<foreignObject>` is not supported.
      * 
-     * In the `<filter>` element, the following primitives are not supported:
-     * feConvolveMatrix, feDiffuseLighting, feMorphology, feSpecularLighting.
+     * In filters, the following primitives are not supported:
+     * `<feConvolveMatrix>`, `<feMorphology>`, `<feDiffuseLighting>` and
+     * `<feSpecularLighting>`.
      * 
      * Support for the `mask` attribute is limited to just a url referring to
      * the `<mask>` element by ID.
      * 
      * In animation elements, the parsing of `begin` and `end` attributes is
-     * limited, and the `min` and `max` attributes are not supported.
+     * limited to offset, syncbase and event values. `accessKey()` and
+     * `wallclock()` are not supported.
      * 
      * The interactive aspects of SVG are supported by {@link Gtk.SvgWidget}.
      * 
@@ -116360,6 +116367,10 @@ export interface Builder {
      * States can be specified numerically, or by name. It is also possible
      * to say `not STATE` instead of explictly listing all states that are
      * different from `STATE`.
+     * 
+     * The initial state of an SVG can be set with the `gpa:state` attribute
+     * on the `<svg>` element. We also allow `<view>` elements to specify
+     * a state to change to, in addition to (or instead of) a viewport.
      * 
      * In addition to the `gpa:fill` and `gpa:stroke` attributes, symbolic
      * colors can also be specified as a custom paint server reference,
@@ -116628,8 +116639,10 @@ export interface Builder {
         set_overflow(overflow: Overflow): void;
 
         /**
-         * Sets a settings object holding settinsg used when
-         * rendering the SVG.
+         * Sets a settings objecto.
+         * 
+         * The settings are used when evaluating meda queries
+         * in CSS styles of the SVG.
          * @param settings the settings object
          * @since 4.24
          */
@@ -116999,6 +117012,7 @@ export interface Builder {
             "notify::state": (pspec: GObject.ParamSpec) => void;
             "notify::stylesheet": (pspec: GObject.ParamSpec) => void;
             "notify::svg": (pspec: GObject.ParamSpec) => void;
+            "notify::view": (pspec: GObject.ParamSpec) => void;
             "notify::can-focus": (pspec: GObject.ParamSpec) => void;
             "notify::can-target": (pspec: GObject.ParamSpec) => void;
             "notify::css-classes": (pspec: GObject.ParamSpec) => void;
@@ -117043,6 +117057,7 @@ export interface Builder {
             state: number;
             stylesheet: GLib.Bytes | Uint8Array | null;
             svg: Svg;
+            view: string;
         }
     }
 
@@ -117119,6 +117134,16 @@ export interface Builder {
         get svg(): Svg;
 
         /**
+         * The current view of the renderer.
+         * 
+         * This is the ID of a \<view\> element in the SVG) or `NULL`.
+         * @since 4.26
+         * @default null
+         */
+        get view(): string;
+        set view(val: string);
+
+        /**
          * Compile-time signal type information.
          *
          * This instance property is generated only for TypeScript type checking.
@@ -117160,6 +117185,13 @@ export interface Builder {
         get_stylesheet(): GLib.Bytes | null;
 
         /**
+         * Gets the current view of the widget.
+         * @returns the view
+         * @since 4.26
+         */
+        get_view(): string;
+
+        /**
          * Loads SVG content into an existing SVG widget.
          * 
          * To track errors while loading SVG content, connect
@@ -117191,6 +117223,13 @@ export interface Builder {
          * @since 4.24
          */
         set_stylesheet(bytes: GLib.Bytes | Uint8Array | null): void;
+
+        /**
+         * Sets the view of the widget.
+         * @param view the view ID
+         * @since 4.26
+         */
+        set_view(view: string | null): void;
 
         /**
          * The accessible role of the given {@link Gtk.Accessible} implementation.
@@ -121959,6 +121998,8 @@ export interface Builder {
             "notify::size": (pspec: GObject.ParamSpec) => void;
             "notify::size-points": (pspec: GObject.ParamSpec) => void;
             "notify::size-set": (pspec: GObject.ParamSpec) => void;
+            "notify::skip-ink": (pspec: GObject.ParamSpec) => void;
+            "notify::skip-ink-set": (pspec: GObject.ParamSpec) => void;
             "notify::stretch": (pspec: GObject.ParamSpec) => void;
             "notify::stretch-set": (pspec: GObject.ParamSpec) => void;
             "notify::strikethrough": (pspec: GObject.ParamSpec) => void;
@@ -122100,6 +122141,10 @@ export interface Builder {
             sizePoints: number;
             size_set: boolean;
             sizeSet: boolean;
+            skip_ink: Pango.SkipInk;
+            skipInk: Pango.SkipInk;
+            skip_ink_set: boolean;
+            skipInkSet: boolean;
             stretch: Pango.Stretch;
             stretch_set: boolean;
             stretchSet: boolean;
@@ -122994,6 +123039,36 @@ export interface Builder {
          */
         get sizeSet(): boolean;
         set sizeSet(val: boolean);
+
+        /**
+         * Whether underlines and overlines should skip ascenders and descenders.
+         * @since 4.26
+         * @default Pango.SkipInk.NONE
+         */
+        get skip_ink(): Pango.SkipInk;
+        set skip_ink(val: Pango.SkipInk);
+
+        /**
+         * Whether underlines and overlines should skip ascenders and descenders.
+         * @since 4.26
+         * @default Pango.SkipInk.NONE
+         */
+        get skipInk(): Pango.SkipInk;
+        set skipInk(val: Pango.SkipInk);
+
+        /**
+         * Whether the `skip-ink` property is set.
+         * @default false
+         */
+        get skip_ink_set(): boolean;
+        set skip_ink_set(val: boolean);
+
+        /**
+         * Whether the `skip-ink` property is set.
+         * @default false
+         */
+        get skipInkSet(): boolean;
+        set skipInkSet(val: boolean);
 
         /**
          * Font stretch as a {@link Pango.Stretch}, e.g. {@link Pango.Stretch.CONDENSED}.
