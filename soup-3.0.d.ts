@@ -1078,7 +1078,7 @@ export namespace Soup {
      * Like {@link get_micro_version}, but from the headers used at
      * application compile time, rather than from the library linked
      * against at application run time.
-     * @default 1
+     * @default 2
      */
     const MICRO_VERSION: number;
 
@@ -2282,6 +2282,8 @@ export namespace Soup {
 
     /**
      * HTTP "Digest" authentication.
+     * 
+     * The MD5, MD5-sess, SHA-256 and SHA-256-sess algorithms are supported.
      * 
      * {@link Session}s support this by default; if you want to disable
      * support for it, call {@link Session.remove_feature_by_type}
