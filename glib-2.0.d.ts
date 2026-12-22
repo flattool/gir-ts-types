@@ -2704,7 +2704,7 @@ export class VariantType<S extends string = any> {
 
     /**
      * The possible types of token returned from each
-     * `g_scanner_get_next_token()` call.
+     * {@link GLib.Scanner.get_next_token} call.
      * @gir-type Enum
      */
     enum TokenType {
@@ -2713,35 +2713,35 @@ export class VariantType<S extends string = any> {
          */
         EOF = 0,
         /**
-         * a '(' character
+         * a `(` character
          */
         LEFT_PAREN = 40,
         /**
-         * a ')' character
+         * a `)` character
          */
         RIGHT_PAREN = 41,
         /**
-         * a '{' character
+         * a `{` character
          */
         LEFT_CURLY = 123,
         /**
-         * a '}' character
+         * a `}` character
          */
         RIGHT_CURLY = 125,
         /**
-         * a '[' character
+         * a `[` character
          */
         LEFT_BRACE = 91,
         /**
-         * a ']' character
+         * a `]` character
          */
         RIGHT_BRACE = 93,
         /**
-         * a '=' character
+         * a `=` character
          */
         EQUAL_SIGN = 61,
         /**
-         * a ',' character
+         * a `,` character
          */
         COMMA = 44,
         /**
@@ -4372,6 +4372,7 @@ export class VariantType<S extends string = any> {
 
     /**
      * The set of uppercase ASCII alphabet characters.
+     * 
      * Used for specifying valid identifier characters
      * in {@link GLib.ScannerConfig}.
      * @default ABCDEFGHIJKLMNOPQRSTUVWXYZ
@@ -4380,6 +4381,7 @@ export class VariantType<S extends string = any> {
 
     /**
      * The set of ASCII digits.
+     * 
      * Used for specifying valid identifier characters
      * in {@link GLib.ScannerConfig}.
      * @default 0123456789
@@ -4388,6 +4390,7 @@ export class VariantType<S extends string = any> {
 
     /**
      * The set of lowercase ASCII alphabet characters.
+     * 
      * Used for specifying valid identifier characters
      * in {@link GLib.ScannerConfig}.
      * @default abcdefghijklmnopqrstuvwxyz
@@ -13074,6 +13077,10 @@ export class VariantType<S extends string = any> {
      * Runs all tests under the toplevel suite.
      * 
      * The toplevel suite can be retrieved with {@link GLib.test_get_root}.
+     * 
+     * Since GLib 2.92, the locale of the C library (see [`setlocale()`](man:setlocale(3))) is
+     * restored after each test case, each category on its own, so a test can
+     * change it without affecting the next ones.
      * 
      * Similar to {@link GLib.test_run_suite}, the test cases to be run are
      * filtered according to test path arguments (`-p testpath` and `-s testpath`)
@@ -26070,45 +26077,48 @@ export class VariantType<S extends string = any> {
 
         // Methods
         /**
-         * Returns the current line in the input stream (counting
-         * from 1). This is the line of the last token parsed via
-         * `g_scanner_get_next_token()`.
-         * @returns the current line
+         * Returns the current line in the input stream.
+         * 
+         * This is the line of the last token parsed via
+         * {@link GLib.Scanner.get_next_token}.
+         * @returns the current line (1-based)
          */
         cur_line(): number;
 
         /**
-         * Returns the current position in the current line (counting
-         * from 0). This is the position of the last token parsed via
-         * `g_scanner_get_next_token()`.
-         * @returns the current position on the line
+         * Returns the current position in the current line.
+         * 
+         * This is the position of the last token parsed via
+         * {@link GLib.Scanner.get_next_token}.
+         * @returns the current position on the line (0-based)
          */
         cur_position(): number;
 
         /**
-         * Gets the current token type. This is simply the `token`
-         * field in the {@link GLib.Scanner} structure.
+         * Gets the current token type.
+         * 
+         * This is simply the `token` field in the `scanner`.
          * @returns the current token type
          */
         cur_token(): TokenType;
 
         /**
-         * Frees all memory used by the {@link GLib.Scanner}.
+         * Frees all memory used by the `scanner`.
          */
         destroy(): void;
 
         /**
-         * Returns `true` if the scanner has reached the end of
-         * the file or text buffer.
-         * @returns `true` if the scanner has reached the end of     the file or text buffer
+         * Gets whether the scanner has reached the end of the file or text buffer.
+         * @returns true if the scanner has reached the end of the file or text buffer;   false otherwise
          */
         eof(): boolean;
 
         /**
-         * Parses the next token just like `g_scanner_peek_next_token()`
-         * and also removes it from the input stream. The token data is
-         * placed in the `token`, `value`, `line`, and `position` fields of
-         * the {@link GLib.Scanner} structure.
+         * Parses the next token (just like {@link GLib.Scanner.peek_next_token})
+         * and also removes it from the input stream.
+         * 
+         * The token data is placed in the `token`, `value`, `line`, and `position` fields
+         * of the `scanner`.
          * @returns the type of the token
          */
         get_next_token(): TokenType;
@@ -26122,26 +26132,27 @@ export class VariantType<S extends string = any> {
         /**
          * Prepares to scan a text buffer.
          * @param text the text buffer to scan
-         * @param text_len the length of the text buffer
+         * @param text_len the length of the text buffer, in bytes
          */
         input_text(text: string, text_len: number): void;
 
         /**
-         * Looks up a symbol in the current scope and return its value.
-         * If the symbol is not bound in the current scope, `null` is
-         * returned.
-         * @param symbol the symbol to look up
-         * @returns the value of `symbol` in the current scope, or `null`     if `symbol` is not bound in the current scope
+         * Looks up a symbol in the current scope and returns its value.
+         * 
+         * If the symbol is not bound in the current scope, `NULL` is returned.
+         * @param symbol the symbol to look up; `NULL` will be passed through
+         * @returns the value of `symbol` in the current scope, or `NULL`   if `symbol` is `NULL` or is not bound in the current scope
          */
-        lookup_symbol(symbol: string): null;
+        lookup_symbol(symbol: string | null): null;
 
         /**
          * Parses the next token, without removing it from the input stream.
+         * 
          * The token data is placed in the `next_token`, `next_value`, `next_line`,
-         * and `next_position` fields of the {@link GLib.Scanner} structure.
+         * and `next_position` fields of the `scanner`.
          * 
          * Note that, while the token is not removed from the input stream
-         * (i.e. the next call to `g_scanner_get_next_token()` will return the
+         * (i.e. the next call to {@link GLib.Scanner.get_next_token} will return the
          * same token), it will not be reevaluated. This can lead to surprising
          * results when changing scope or the scanner configuration after peeking
          * the next token. Getting the next token after switching the scope or
@@ -26153,7 +26164,7 @@ export class VariantType<S extends string = any> {
 
         /**
          * Adds a symbol to the given scope.
-         * @param scope_id the scope id
+         * @param scope_id the scope ID
          * @param symbol the symbol to add
          * @param value the value of the symbol
          */
@@ -26161,68 +26172,73 @@ export class VariantType<S extends string = any> {
 
         /**
          * Calls the given function for each of the symbol/value pairs
-         * in the given scope of the {@link GLib.Scanner}. The function is passed
-         * the symbol and value of each pair, and the given `user_data`
-         * parameter.
-         * @param scope_id the scope id
+         * in the given scope of the `scanner`.
+         * 
+         * The function is passed the symbol and value of each pair, and the given
+         * `user_data` parameter.
+         * @param scope_id the scope ID
          * @param func the function to call for each symbol/value pair
          */
         scope_foreach_symbol(scope_id: number, func: HFunc): void;
 
         /**
-         * Looks up a symbol in a scope and return its value. If the
-         * symbol is not bound in the scope, `null` is returned.
-         * @param scope_id the scope id
-         * @param symbol the symbol to look up
-         * @returns the value of `symbol` in the given scope, or `null`     if `symbol` is not bound in the given scope.
+         * Looks up a symbol in a scope and returns its value.
+         * 
+         * If the symbol is not bound in the scope, `NULL` is returned.
+         * @param scope_id the scope ID
+         * @param symbol the symbol to look up; `NULL` will be passed through
+         * @returns the value of `symbol` in the given scope, or `NULL`   if `symbol` is `NULL` or is not bound in the given scope
          */
-        scope_lookup_symbol(scope_id: number, symbol: string): null;
+        scope_lookup_symbol(scope_id: number, symbol: string | null): null;
 
         /**
          * Removes a symbol from a scope.
-         * @param scope_id the scope id
+         * @param scope_id the scope ID
          * @param symbol the symbol to remove
          */
         scope_remove_symbol(scope_id: number, symbol: string): void;
 
         /**
          * Sets the current scope.
-         * @param scope_id the new scope id
-         * @returns the old scope id
+         * @param scope_id the new scope ID
+         * @returns the old scope ID
          */
         set_scope(scope_id: number): number;
 
         /**
-         * Rewinds the filedescriptor to the current buffer position
-         * and blows the file read ahead buffer. This is useful for
-         * third party uses of the scanners filedescriptor, which hooks
-         * onto the current scanning position.
+         * Rewinds the file descriptor to the current buffer position
+         * and clears the file read ahead buffer.
+         * 
+         * This is useful for third party uses of the scanner’s file descriptor, which
+         * hooks onto the current scanning position.
          */
         sync_file_offset(): void;
 
         /**
-         * Outputs a message through the scanner's msg_handler,
+         * Outputs a message through the scanner’s `msg_handler`,
          * resulting from an unexpected token in the input stream.
-         * Note that you should not call `g_scanner_peek_next_token()`
-         * followed by `g_scanner_unexp_token()` without an intermediate
-         * call to `g_scanner_get_next_token()`, as `g_scanner_unexp_token()`
-         * evaluates the scanner's current token (not the peeked token)
-         * to construct part of the message.
+         * 
+         * Note that you should not call {@link GLib.Scanner.peek_next_token}
+         * followed by {@link GLib.Scanner.unexp_token} without an intermediate
+         * call to {@link GLib.Scanner.get_next_token}, as
+         * {@link GLib.Scanner.unexp_token} evaluates the scanner’s current token (not
+         * the peeked token) to construct part of the message.
          * @param expected_token the expected token
-         * @param identifier_spec a string describing how the scanner's user     refers to identifiers (`null` defaults to "identifier").     This is used if `expected_token` is {@link GLib.TokenType.IDENTIFIER} or     {@link GLib.TokenType.IDENTIFIER_NULL}.
-         * @param symbol_spec a string describing how the scanner's user refers     to symbols (`null` defaults to "symbol"). This is used if     `expected_token` is {@link GLib.TokenType.SYMBOL} or any token value greater     than `G_TOKEN_LAST`.
-         * @param symbol_name the name of the symbol, if the scanner's current     token is a symbol.
-         * @param message a message string to output at the end of the     warning/error, or `null`.
-         * @param is_error if `true` it is output as an error. If `false` it is     output as a warning.
+         * @param identifier_spec a string describing how the scanner’s user   refers to identifiers (`NULL` defaults to `identifier`); this is used if   `expected_token` is {@link GLib.TokenType.IDENTIFIER} or   {@link GLib.TokenType.IDENTIFIER_NULL}
+         * @param symbol_spec a string describing how the scanner’s user refers   to symbols (`NULL` defaults to `symbol`); this is used if `expected_token`   is {@link GLib.TokenType.SYMBOL} or any token value greater than those   defined in {@link GLib.TokenType}
+         * @param symbol_name the name of the symbol, if the scanner’s current   token is a symbol, or `NULL` to ignore
+         * @param message a message string to output at the end of the   warning/error, or `NULL` for none
+         * @param is_error true to output as an error; false to output as a warning
          */
-        unexp_token(expected_token: TokenType, identifier_spec: string, symbol_spec: string, symbol_name: string, message: string, is_error: number): void;
+        unexp_token(expected_token: TokenType, identifier_spec: string | null, symbol_spec: string | null, symbol_name: string | null, message: string | null, is_error: number): void;
     }
 
 
     /**
-     * Specifies the {@link GLib.Scanner} parser configuration. Most settings can
-     * be changed during the parsing phase and will affect the lexical
-     * parsing of the next unpeeked token.
+     * Specifies the {@link GLib.Scanner} parser configuration.
+     * 
+     * Most settings can be changed during the parsing phase and will affect the
+     * lexical parsing of the next unpeeked token.
      * @gir-type Struct
      */
     class ScannerConfig {
