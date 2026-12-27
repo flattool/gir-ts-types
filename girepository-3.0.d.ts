@@ -713,12 +713,11 @@ export namespace GIRepository {
          * 
          * The container is the parent {@link GIRepository.BaseInfo}. For instance, the parent of a
          * {@link GIRepository.FunctionInfo} is an {@link GIRepository.ObjectInfo} or
-         * {@link GIRepository.InterfaceInfo}. Top-level metadata entries do not have
-         * parents.
-         * @returns the container, or `NULL` if there is none
+         * {@link GIRepository.InterfaceInfo}.
+         * @returns the container
          * @since 2.80
          */
-        get_container(): BaseInfo | null;
+        get_container(): BaseInfo;
 
         /**
          * Obtain the name of the `info`.

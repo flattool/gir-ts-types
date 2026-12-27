@@ -3958,8 +3958,9 @@ export namespace Dex {
          * `thread_func`. Returning `null` resolves to `true`. The worker can run another
          * job as soon as `thread_func` returns, without waiting for its future.
          * 
-         * {@link Dex.TaskGroup.cancel} cancels jobs that have not started. Once a
-         * worker claims a job, it completes with the worker's value or error instead.
+         * {@link Dex.TaskGroup.cancel} and discarding the last dependent cancel jobs
+         * that have not started. Once a worker claims a job, it completes with the
+         * worker's value or error.
          * 
          * Callback data remains alive until the returned result completes, even if the
          * submission future is dropped or discarded. It is freed on the submitting

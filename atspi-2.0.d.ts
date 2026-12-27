@@ -2420,11 +2420,15 @@ export namespace Atspi {
     function deregister_device_event_listener(listener: DeviceListener, filter: null): boolean;
 
     /**
-     * Removes a keystroke event listener from the registry's listener queue,
-     *            ceasing notification of events with modifiers matching `modmask`.
+     * Removes a keystroke event listener from the registry's listener queue.
+     *            All registrations of `listener` are removed, including those
+     *            made with a different key set, modifier mask or event types.
+     *            `key_set`, `modmask` and `event_types` do not restrict which
+     *            registrations are removed; the registry only reports them
+     *            when it announces the removal.
      * @param listener a pointer to the {@link Atspi.DeviceListener} for which            keystroke events are requested.
      * @param key_set a pointer to the        {@link Atspi.KeyDefinition} array indicating which keystroke events are        requested, or `null`        to indicate that all keycodes and keyvals for the specified        modifier set are to be included.
-     * @param modmask the key modifier mask for which this listener is to be            'deregistered' (of type {@link Atspi.KeyMaskType}).
+     * @param modmask the key modifier mask that was requested (of type            {@link Atspi.KeyMaskType}).
      * @param event_types an {@link Atspi.KeyMaskType} mask indicating which             types of key events were requested ({@link Atspi.KeyEventType.PRESSED}, etc.).
      * @returns `true` if successful, otherwise `false`.
      * @throws GLib.Error
@@ -4718,6 +4722,11 @@ export namespace Atspi {
          * have yet been mapped using this device, then it will look for a modifier
          * that is not currently being used. If no unused modifier can be found,
          * then it will use the first modifier by default.
+         * 
+         * On X11, while a mapped key has the Caps_Lock keysym, the lock action of
+         * the Caps_Lock interpretation is turned off on every keyboard of the
+         * display, so that pressing Caps Lock does not lock it.  Keys with an
+         * explicit action of their own in the keymap are not changed.
          * @param keysym the XKB keysym to map.
          * @since 2.55
          * @virtual
@@ -4733,6 +4742,11 @@ export namespace Atspi {
          * have yet been mapped using this device, then it will look for a modifier
          * that is not currently being used. If no unused modifier can be found,
          * then it will use the first modifier by default.
+         * 
+         * On X11, while a mapped key has the Caps_Lock keysym, the lock action of
+         * the Caps_Lock interpretation is turned off on every keyboard of the
+         * display, so that pressing Caps Lock does not lock it.  Keys with an
+         * explicit action of their own in the keymap are not changed.
          * @param keycode the keycode to map.
          * @virtual
          */
@@ -4869,6 +4883,11 @@ export namespace Atspi {
          * have yet been mapped using this device, then it will look for a modifier
          * that is not currently being used. If no unused modifier can be found,
          * then it will use the first modifier by default.
+         * 
+         * On X11, while a mapped key has the Caps_Lock keysym, the lock action of
+         * the Caps_Lock interpretation is turned off on every keyboard of the
+         * display, so that pressing Caps Lock does not lock it.  Keys with an
+         * explicit action of their own in the keymap are not changed.
          * @param keysym the XKB keysym to map.
          * @returns the modifier that is now mapped to this keysym. This return value can be passed to atspi_device_add_key_grab.
          * @since 2.55
@@ -4884,6 +4903,11 @@ export namespace Atspi {
          * have yet been mapped using this device, then it will look for a modifier
          * that is not currently being used. If no unused modifier can be found,
          * then it will use the first modifier by default.
+         * 
+         * On X11, while a mapped key has the Caps_Lock keysym, the lock action of
+         * the Caps_Lock interpretation is turned off on every keyboard of the
+         * display, so that pressing Caps Lock does not lock it.  Keys with an
+         * explicit action of their own in the keymap are not changed.
          * @param keycode the keycode to map.
          * @returns the modifier that is now mapped to this keycode. This return value can be passed to atspi_device_add_key_grab.
          */
