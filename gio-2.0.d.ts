@@ -7763,95 +7763,95 @@ export const _LocalFilePrototype: typeof File.prototype;
         // Signal signatures
         interface SignalSignatures extends GObject.Object.SignalSignatures, ActionGroup.SignalSignatures {
             /**
-             * The ::activate signal is emitted on the primary instance when an
-             * activation occurs. See `g_application_activate()`.
+             * Emitted on the primary instance when an activation occurs.
+             * See {@link Application.activate}.
              * @signal
              * @run-last
              */
             activate: () => void;
             /**
-             * The ::command-line signal is emitted on the primary instance when
-             * a commandline is not handled locally. See `g_application_run()` and
-             * the {@link Gio.ApplicationCommandLine} documentation for more information.
+             * Emitted on the primary instance when a commandline is not handled locally.
+             * See {@link Application.run} and the {@link ApplicationCommandLine}
+             * documentation for more information.
              * @signal
              * @run-last
              */
             "command-line": (command_line: ApplicationCommandLine) => number;
             /**
-             * The ::handle-local-options signal is emitted on the local instance
-             * after the parsing of the commandline options has occurred.
+             * Emitted on the local instance after the parsing of the commandline options
+             * has occurred.
              * 
              * You can add options to be recognised during commandline option
-             * parsing using `g_application_add_main_option_entries()` and
-             * `g_application_add_option_group()`.
+             * parsing using {@link Application.add_main_option_entries} and
+             * {@link Application.add_option_group}.
              * 
              * Signal handlers can inspect `options` (along with values pointed to
-             * from the `arg_data` of an installed `GOptionEntrys`) in order to
-             * decide to perform certain actions, including direct local handling
-             * (which may be useful for options like --version).
+             * from the `arg_data` of installed {@link GLib.OptionEntry} instances)
+             * in order to decide to perform certain actions, including direct
+             * local handling (which may be useful for options like `--version`).
              * 
              * In the event that the application is marked
-             * {@link Gio.ApplicationFlags.HANDLES_COMMAND_LINE} the "normal processing" will
-             * send the `options` dictionary to the primary instance where it can be
-             * read with `g_application_command_line_get_options_dict()`.  The signal
+             * {@link Gio.ApplicationFlags.HANDLES_COMMAND_LINE} the ‘normal processing’
+             * will send the `options` dictionary to the primary instance where it can be
+             * read with {@link ApplicationCommandLine.get_options_dict}.  The signal
              * handler can modify the dictionary before returning, and the
              * modified dictionary will be sent.
              * 
-             * In the event that {@link Gio.ApplicationFlags.HANDLES_COMMAND_LINE} is not set,
-             * "normal processing" will treat the remaining uncollected command
+             * In the event that {@link Gio.ApplicationFlags.HANDLES_COMMAND_LINE} is
+             * not set, ‘normal processing’ will treat the remaining uncollected command
              * line arguments as filenames or URIs.  If there are no arguments,
-             * the application is activated by `g_application_activate()`.  One or
-             * more arguments results in a call to `g_application_open()`.
+             * the application is activated by {@link Application.activate}.  One or
+             * more arguments results in a call to {@link Application.open}.
              * 
              * If you want to handle the local commandline arguments for yourself
-             * by converting them to calls to `g_application_open()` or
-             * `g_action_group_activate_action()` then you must be sure to register
+             * by converting them to calls to {@link Application.open} or
+             * {@link ActionGroup.activate_action} then you must be sure to register
              * the application first.  You should probably not call
-             * `g_application_activate()` for yourself, however: just return -1 and
+             * {@link Application.activate} for yourself, however: return `-1` and
              * allow the default handler to do it for you.  This will ensure that
              * the `--gapplication-service` switch works properly (i.e. no activation
              * in that case).
              * 
              * Note that this signal is emitted from the default implementation of
-             * `local_command_line()`.  If you override that function and don't
-             * chain up then this signal will never be emitted.
+             * {@link Application.local_command_line}.  If you override that function
+             * and don’t chain up then this signal will never be emitted.
              * 
-             * You can override `local_command_line()` if you need more powerful
-             * capabilities than what is provided here, but this should not
-             * normally be required.
+             * You can override {@link Application.local_command_line}
+             * if you need more powerful capabilities than what is provided here,
+             * but this should not normally be required.
              * @signal
              * @since 2.40
              * @run-last
              */
             "handle-local-options": (options: GLib.VariantDict) => number;
             /**
-             * The ::name-lost signal is emitted only on the registered primary instance
-             * when a new instance has taken over. This can only happen if the application
-             * is using the {@link Gio.ApplicationFlags.ALLOW_REPLACEMENT} flag.
+             * Emitted when a new instance has taken over, only on the registered
+             * primary instance. This can only happen if the application is using
+             * the {@link Gio.ApplicationFlags.ALLOW_REPLACEMENT} flag.
              * 
-             * The default handler for this signal calls `g_application_quit()`.
+             * The default handler for this signal calls {@link Application.quit}.
              * @signal
              * @since 2.60
              * @run-last
              */
             "name-lost": () => boolean | void;
             /**
-             * The ::open signal is emitted on the primary instance when there are
-             * files to open. See `g_application_open()` for more information.
+             * Emitted on the primary instance when there are files to open.
+             * See {@link Application.open} for more information.
              * @signal
              * @run-last
              */
             open: (files: File[], hint: string) => void;
             /**
-             * The ::shutdown signal is emitted only on the registered primary instance
-             * immediately after the main loop terminates.
+             * Emitted immediately after the main loop terminates,
+             * only on the registered primary instance.
              * @signal
              * @run-last
              */
             shutdown: () => void;
             /**
-             * The ::startup signal is emitted on the primary instance immediately
-             * after registration. See `g_application_register()`.
+             * Emitted on the primary instance immediately after registration.
+             * See {@link Application.register}.
              * @signal
              * @run-first
              */
@@ -7889,21 +7889,23 @@ export const _LocalFilePrototype: typeof File.prototype;
     }
 
     /**
-     * {@link Gio.Application} is the core class for application support.
+     * Core class for application support.
      * 
      * A {@link Gio.Application} is the foundation of an application. It wraps some
      * low-level platform-specific services and is intended to act as the
      * foundation for higher-level application classes such as
-     * `GtkApplication` or `MxApplication`. In general, you should not use
-     * this class outside of a higher level framework.
+     * [`GtkApplication`](https://docs.gtk.org/gtk4/class.Application.html)
+     * or `MxApplication`. In general, you should not use this class outside
+     * of a higher level framework.
      * 
      * {@link Gio.Application} provides convenient life-cycle management by maintaining
      * a "use count" for the primary application instance. The use count can
      * be changed using {@link Gio.Application.hold} and
-     * {@link Gio.Application.release}. If it drops to zero, the application
-     * exits. Higher-level classes such as `GtkApplication` employ the use count
-     * to ensure that the application stays alive as long as it has any opened
-     * windows.
+     * {@link Gio.Application.release}. If it drops to zero, the application exits.
+     * Higher-level classes such as
+     * [`GtkApplication`](https://docs.gtk.org/gtk4/class.Application.html)
+     * employ the use count to ensure that the application stays alive as long
+     * as it has any opened windows.
      * 
      * Another feature that {@link Gio.Application} (optionally) provides is process
      * uniqueness. Applications can make use of this functionality by
@@ -7935,7 +7937,8 @@ export const _LocalFilePrototype: typeof File.prototype;
      * [D-Bus well-known bus name](https://dbus.freedesktop.org/doc/dbus-specification.html#message-protocol-names-bus).
      * Examples include: `com.example.MyApp`, `org.example.internal_apps.Calculator`,
      * `org._7_zip.Archiver`.
-     * For details on valid application identifiers, see {@link Gio.Application.id_is_valid}.
+     * For details on valid application identifiers,
+     * see {@link Gio.Application.id_is_valid}.
      * 
      * On Linux, the application identifier is claimed as a well-known bus name
      * on the user's session bus. This means that the uniqueness of your
@@ -7945,30 +7948,31 @@ export const _LocalFilePrototype: typeof File.prototype;
      * should be done with the shared GDBus session bus. Note that due to the
      * internal architecture of GDBus, method calls can be dispatched at any time
      * (even if a main loop is not running). For this reason, you must ensure that
-     * any object paths that you wish to register are registered before {@link Gio.Application}
-     * attempts to acquire the bus name of your application (which happens in
-     * {@link Gio.Application.register}). Unfortunately, this means that you cannot
-     * use {@link Gio.Application.is_remote} to decide if you want to register
+     * any object paths that you wish to register are registered
+     * before {@link Application} attempts to acquire the bus name of
+     * your application (which happens in {@link Gio.Application.register}).
+     * Unfortunately, this means that you cannot use
+     * {@link Gio.Application.is_remote} to decide if you want to register
      * object paths.
      * 
-     * {@link Gio.Application} also implements the {@link Gio.ActionGroup} and {@link Gio.ActionMap}
-     * interfaces and lets you easily export actions by adding them with
-     * {@link Gio.ActionMap.add_action}. When invoking an action by calling
+     * {@link Gio.Application} also implements the {@link Gio.ActionGroup} and
+     * {@link Gio.ActionMap} interfaces and lets you export actions by adding them
+     * with {@link Gio.ActionMap.add_action}. When invoking an action by calling
      * {@link Gio.ActionGroup.activate_action} on the application, it is always
      * invoked in the primary instance. The actions are also exported on
      * the session bus, and GIO provides the {@link Gio.DBusActionGroup} wrapper to
-     * conveniently access them remotely. GIO provides a {@link Gio.DBusMenuModel} wrapper
-     * for remote access to exported {@link Gio.MenuModel}s.
+     * conveniently access them remotely. GIO provides a {@link Gio.DBusMenuModel}
+     * wrapper for remote access to exported {@link Gio.MenuModel} instances.
      * 
      * Note: Due to the fact that actions are exported on the session bus,
      * using `maybe` parameters is not supported, since D-Bus does not support
      * `maybe` types.
      * 
-     * There is a number of different entry points into a {@link Gio.Application}:
+     * There are a number of different entry points into a {@link Gio.Application}:
      * 
-     * - via 'Activate' (i.e. just starting the application)
+     * - via `Gio.Application::activate` (i.e. starting the application)
      * 
-     * - via 'Open' (i.e. opening some files)
+     * - via `Gio.Application::open` (i.e. opening some files)
      * 
      * - by handling a command-line
      * 
@@ -7994,10 +7998,11 @@ export const _LocalFilePrototype: typeof File.prototype;
      * `cwd`), and optionally the environment (ie the set of environment
      * variables and their values) of the calling process (key `environ`).
      * The environment is only added to the platform data if the
-     * `G_APPLICATION_SEND_ENVIRONMENT` flag is set. {@link Gio.Application} subclasses
-     * can add their own platform data by overriding the
+     * {@link Gio.ApplicationFlags.SEND_ENVIRONMENT} flag is set.
+     * {@link Gio.Application} subclasses can add their own platform data by overriding the
      * {@link Gio.Application.add_platform_data} virtual function. For instance,
-     * `GtkApplication` adds startup notification data in this way.
+     * [`GtkApplication`](https://docs.gtk.org/gtk4/class.Application.html) adds
+     * startup notification data in this way.
      * 
      * To parse commandline arguments you may handle the
      * `Gio.Application::command-line` signal or override the
@@ -8022,7 +8027,7 @@ export const _LocalFilePrototype: typeof File.prototype;
         /**
          * The group of actions that the application exports.
          * @since 2.28
-         * @deprecated since 2.32: Use the {@link Gio.ActionMap} interface instead.   Never ever mix use of this API with use of {@link Gio.ActionMap} on the   same `application` or things will go very badly wrong.
+         * @deprecated since 2.32: Use the {@link Gio.ActionMap} interface instead.   Never ever mix use of this API with use of {@link Gio.ActionMap} on the   same application or things will go very badly wrong.
          * @write-only
          */
         set action_group(val: ActionGroup);
@@ -8030,7 +8035,7 @@ export const _LocalFilePrototype: typeof File.prototype;
         /**
          * The group of actions that the application exports.
          * @since 2.28
-         * @deprecated since 2.32: Use the {@link Gio.ActionMap} interface instead.   Never ever mix use of this API with use of {@link Gio.ActionMap} on the   same `application` or things will go very badly wrong.
+         * @deprecated since 2.32: Use the {@link Gio.ActionMap} interface instead.   Never ever mix use of this API with use of {@link Gio.ActionMap} on the   same application or things will go very badly wrong.
          * @write-only
          */
         set actionGroup(val: ActionGroup);
@@ -8077,7 +8082,7 @@ export const _LocalFilePrototype: typeof File.prototype;
 
         /**
          * Whether the application is currently marked as busy through
-         * `g_application_mark_busy()` or `g_application_bind_busy_property()`.
+         * {@link Application.mark_busy} or {@link Application.bind_busy_property}.
          * @since 2.44
          * @read-only
          * @default false
@@ -8086,7 +8091,7 @@ export const _LocalFilePrototype: typeof File.prototype;
 
         /**
          * Whether the application is currently marked as busy through
-         * `g_application_mark_busy()` or `g_application_bind_busy_property()`.
+         * {@link Application.mark_busy} or {@link Application.bind_busy_property}.
          * @since 2.44
          * @read-only
          * @default false
@@ -8177,13 +8182,13 @@ export const _LocalFilePrototype: typeof File.prototype;
 
         // Static methods
         /**
-         * Returns the default {@link Gio.Application} instance for this process.
+         * Returns the default {@link Application} instance for this process.
          * 
-         * Normally there is only one {@link Gio.Application} per process and it becomes
+         * Normally there is only one {@link Application} per process and it becomes
          * the default when it is created.  You can exercise more control over
-         * this by using `g_application_set_default()`.
+         * this by using {@link Application.set_default}.
          * 
-         * If there is no default application then `null` is returned.
+         * If there is no default application then `NULL` is returned.
          * @since 2.32
          */
         static get_default(): Application | null;
@@ -8191,8 +8196,8 @@ export const _LocalFilePrototype: typeof File.prototype;
         /**
          * Checks if `application_id` is a valid application identifier.
          * 
-         * A valid ID is required for calls to `g_application_new()` and
-         * `g_application_set_application_id()`.
+         * A valid ID is required for calls to {@link Application.new} and
+         * {@link Application.set_application_id}.
          * 
          * Application identifiers follow the same format as
          * [D-Bus well-known bus names](https://dbus.freedesktop.org/doc/dbus-specification.html#message-protocol-names-bus).
@@ -8242,7 +8247,7 @@ export const _LocalFilePrototype: typeof File.prototype;
         /**
          * Activates the application.
          * 
-         * In essence, this results in the {@link Gio.Application.SignalSignatures.activate | Gio.Application::activate} signal being
+         * In essence, this results in the `Gio.Application::activate` signal being
          * emitted in the primary instance.
          * 
          * The application must be registered before calling this function.
@@ -8253,25 +8258,28 @@ export const _LocalFilePrototype: typeof File.prototype;
 
         /**
          * invoked (locally) to add 'platform data' to be sent to
-         *     the primary instance when activating, opening or invoking actions. Must chain up
+         *   the primary instance when activating, opening or invoking actions.
+         *   Must chain up
          * @param builder 
          * @virtual
          */
         vfunc_add_platform_data(builder: GLib.VariantBuilder): void;
 
         /**
-         * invoked on the primary instance after 'activate', 'open',
-         *     'command-line' or any action invocation, gets the 'platform data' from
-         *     the calling instance. Must chain up
+         * invoked on the primary instance after
+         *   `Gio.Application::activate`, `Gio.Application::open`,
+         *   `Gio.Application::command-line` or any action invocation,
+         *   gets the 'platform data' from the calling instance. Must chain up
          * @param platform_data 
          * @virtual
          */
         vfunc_after_emit(platform_data: GLib.Variant): void;
 
         /**
-         * invoked on the primary instance before 'activate', 'open',
-         *     'command-line' or any action invocation, gets the 'platform data' from
-         *     the calling instance. Must chain up
+         * invoked on the primary instance before
+         *   `Gio.Application::activate`, `Gio.Application::open`,
+         *   `Gio.Application::command-line` or any action invocation,
+         *   gets the 'platform data' from the calling instance. Must chain up
          * @param platform_data 
          * @virtual
          */
@@ -8287,12 +8295,12 @@ export const _LocalFilePrototype: typeof File.prototype;
 
         /**
          * invoked locally during registration, if the application is
-         *     using its D-Bus backend. You can use this to export extra objects on the
-         *     bus, that need to exist before the application tries to own the bus name.
-         *     The function is passed the {@link Gio.DBusConnection} to to session bus, and the
-         *     object path that {@link Gio.Application} will use to export its D-Bus API.
-         *     If this function returns `true`, registration will proceed; otherwise
-         *     registration will abort. Since: 2.34
+         *   using its D-Bus backend. You can use this to export extra objects on the
+         *   bus, that need to exist before the application tries to own the bus name.
+         *   The function is passed the {@link DBusConnection} to to session bus, and
+         *   the object path that {@link Application} will use to export its D-Bus API.
+         *   If this function returns true, registration will proceed; otherwise
+         *   registration will abort. Since: 2.34
          * @param connection 
          * @param object_path 
          * @virtual
@@ -8301,8 +8309,8 @@ export const _LocalFilePrototype: typeof File.prototype;
 
         /**
          * invoked locally during unregistration, if the application
-         *     is using its D-Bus backend. Use this to undo anything done by
-         *     the `dbus_register` vfunc. Since: 2.34
+         *   is using its D-Bus backend. Use this to undo anything done by
+         *   the `dbus_register` vfunc. Since: 2.34
          * @param connection 
          * @param object_path 
          * @virtual
@@ -8319,22 +8327,23 @@ export const _LocalFilePrototype: typeof File.prototype;
 
         /**
          * This virtual function is always invoked in the local instance. It
-         * gets passed a pointer to a `null`-terminated copy of `argv` and is
+         * gets passed a pointer to a `NULL`-terminated copy of `arguments` and is
          * expected to remove arguments that it handled (shifting up remaining
          * arguments).
          * 
-         * The last argument to `local_command_line()` is a pointer to the `status`
+         * The last argument to `local_command_line()` is a pointer to the `exit_status`
          * variable which can used to set the exit status that is returned from
-         * `g_application_run()`.
+         * {@link Application.run}.
          * 
-         * See `g_application_run()` for more details on {@link Gio.Application} startup.
-         * @param _arguments array of command line arguments
+         * See {@link Application.run} for more details on {@link Application} startup.
+         * @param _arguments an array of command line arguments
          * @virtual
          */
         vfunc_local_command_line(_arguments: string[]): [boolean, string[], number];
 
         /**
-         * invoked when another instance is taking over the name. Since: 2.60
+         * invoked when another instance is taking over the name.
+         *   Since: 2.60
          * @virtual
          */
         vfunc_name_lost(): boolean;
@@ -8342,45 +8351,45 @@ export const _LocalFilePrototype: typeof File.prototype;
         /**
          * Opens the given files.
          * 
-         * In essence, this results in the {@link Gio.Application.SignalSignatures.open | Gio.Application::open} signal being emitted
-         * in the primary instance.
+         * In essence, this results in the `Gio.Application::open` signal being
+         * emitted in the primary instance.
          * 
          * `n_files` must be greater than zero.
          * 
-         * `hint` is simply passed through to the ::open signal.  It is
+         * `hint` is passed through to the `Gio.Application::open` signal.  It is
          * intended to be used by applications that have multiple modes for
-         * opening files (eg: "view" vs "edit", etc).  Unless you have a need
-         * for this functionality, you should use "".
+         * opening files (for example, `"view"` vs `"edit"`).  Unless you have a need
+         * for this functionality, you should use the empty string.
          * 
          * The application must be registered before calling this function
          * and it must have the {@link Gio.ApplicationFlags.HANDLES_OPEN} flag set.
-         * @param files an array of `GFiles` to open
-         * @param hint a hint (or ""), but never `null`
+         * @param files an array of {@link File} instances to open
+         * @param hint a hint (or the empty string), but never `NULL`
          * @since 2.28
          * @virtual
          */
         vfunc_open(files: File[], hint: string): void;
 
         /**
-         * Used to be invoked on the primary instance when the use
-         *     count of the application drops to zero (and after any inactivity
-         *     timeout, if requested). Not used anymore since 2.32
+         * used to be invoked on the primary instance when the use
+         *   count of the application drops to zero (and after any inactivity
+         *   timeout, if requested). Not used anymore since 2.32
          * @virtual
          */
         vfunc_quit_mainloop(): void;
 
         /**
-         * Used to be invoked on the primary instance from
-         *     `g_application_run()` if the use-count is non-zero. Since 2.32,
-         *     GApplication is iterating the main context directly and is not
-         *     using `run_mainloop` anymore
+         * used to be invoked on the primary instance from
+         *   {@link Application.run} if the use-count is non-zero. Since 2.32,
+         *   GApplication is iterating the main context directly and is not
+         *   using `run_mainloop` anymore
          * @virtual
          */
         vfunc_run_mainloop(): void;
 
         /**
          * invoked only on the registered primary instance immediately
-         *      after the main loop terminates
+         *   after the main loop terminates
          * @virtual
          */
         vfunc_shutdown(): void;
@@ -8395,7 +8404,7 @@ export const _LocalFilePrototype: typeof File.prototype;
         /**
          * Activates the application.
          * 
-         * In essence, this results in the {@link Gio.Application.SignalSignatures.activate | Gio.Application::activate} signal being
+         * In essence, this results in the `Gio.Application::activate` signal being
          * emitted in the primary instance.
          * 
          * The application must be registered before calling this function.
@@ -8404,25 +8413,25 @@ export const _LocalFilePrototype: typeof File.prototype;
         activate(): void;
 
         /**
-         * Add an option to be handled by `application`.
+         * Adds an option to be handled by `application`.
          * 
          * Calling this function is the equivalent of calling
-         * `g_application_add_main_option_entries()` with a single {@link GLib.OptionEntry}
-         * that has its arg_data member set to `null`.
+         * {@link Application.add_main_option_entries} with a single
+         * {@link GLib.OptionEntry} that has its `arg_data` member set to `NULL`.
          * 
          * The parsed arguments will be packed into a {@link GLib.VariantDict} which
-         * is passed to {@link Gio.Application.SignalSignatures.handle_local_options | Gio.Application::handle-local-options}. If
+         * is passed to `Gio.Application::handle-local-options`. If
          * {@link Gio.ApplicationFlags.HANDLES_COMMAND_LINE} is set, then it will also
          * be sent to the primary instance. See
-         * `g_application_add_main_option_entries()` for more details.
+         * {@link Application.add_main_option_entries} for more details.
          * 
          * See {@link GLib.OptionEntry} for more documentation of the arguments.
-         * @param long_name the long name of an option used to specify it in a commandline
-         * @param short_name the short name of an option
-         * @param flags flags from {@link GLib.OptionFlags}
-         * @param arg the type of the option, as a {@link GLib.OptionArg}
+         * @param long_name the long name of the option, used to specify it in a commandline
+         * @param short_name the short name of the option
+         * @param flags flags to modify the option
+         * @param arg the expected type of the option
          * @param description the description for the option in `--help` output
-         * @param arg_description the placeholder to use for the extra argument    parsed by the option in `--help` output
+         * @param arg_description a placeholder to use for the extra argument   parsed by the option in `--help` output
          * @since 2.42
          */
         add_main_option(long_name: string, short_name: number, flags: GLib.OptionFlags, arg: GLib.OptionArg, description: string, arg_description: string | null): void;
@@ -8430,52 +8439,54 @@ export const _LocalFilePrototype: typeof File.prototype;
         /**
          * Adds main option entries to be handled by `application`.
          * 
-         * This function is comparable to `g_option_context_add_main_entries()`.
+         * This function is comparable to {@link GLib.OptionContext.add_main_entries}.
          * 
          * After the commandline arguments are parsed, the
-         * {@link Gio.Application.SignalSignatures.handle_local_options | Gio.Application::handle-local-options} signal will be emitted.  At this
+         * `Gio.Application::handle-local-options` signal will be emitted.  At this
          * point, the application can inspect the values pointed to by `arg_data`
-         * in the given `GOptionEntrys`.
+         * in the given {@link GLib.OptionEntry} instances.
          * 
-         * Unlike {@link GLib.OptionContext}, {@link Gio.Application} supports giving a `null`
-         * `arg_data` for a non-callback {@link GLib.OptionEntry}.  This results in the
-         * argument in question being packed into a {@link GLib.VariantDict} which is also
-         * passed to {@link Gio.Application.SignalSignatures.handle_local_options | Gio.Application::handle-local-options}, where it can be
-         * inspected and modified.  If {@link Gio.ApplicationFlags.HANDLES_COMMAND_LINE} is
+         * Unlike {@link GLib.OptionContext}, {@link Application} supports giving
+         * a `NULL` `arg_data` for a non-callback {@link GLib.OptionEntry}.
+         * This results in the argument in question being packed into a
+         * {@link GLib.VariantDict} which is also passed to
+         * `Gio.Application::handle-local-options`, where it can be inspected and
+         * modified.  If {@link Gio.ApplicationFlags.HANDLES_COMMAND_LINE} is
          * set, then the resulting dictionary is sent to the primary instance,
-         * where `g_application_command_line_get_options_dict()` will return it.
+         * where {@link ApplicationCommandLine.get_options_dict} will return it.
          * As it has been passed outside the process at this point, the types of all
          * values in the options dict must be checked before being used.
-         * This "packing" is done according to the type of the argument --
+         * This ‘packing’ is done according to the type of the argument —
          * booleans for normal flags, strings for strings, bytestrings for
-         * filenames, etc.  The packing only occurs if the flag is given (ie: we
-         * do not pack a "false" {@link GLib.Variant} in the case that a flag is missing).
+         * filenames, etc.  The packing only occurs if the flag is given (i.e.
+         * no placeholder {@link GLib.Variant} is packed in the case that a flag
+         * is missing).
          * 
          * In general, it is recommended that all commandline arguments are
          * parsed locally.  The options dictionary should then be used to
          * transmit the result of the parsing to the primary instance, where
-         * `g_variant_dict_lookup()` can be used.  For local options, it is
+         * {@link GLib.VariantDict.lookup} can be used.  For local options, it is
          * possible to either use `arg_data` in the usual way, or to consult (and
          * potentially remove) the option from the options dictionary.
          * 
          * This function is new in GLib 2.40.  Before then, the only real choice
          * was to send all of the commandline arguments (options and all) to the
-         * primary instance for handling.  {@link Gio.Application} ignored them completely
+         * primary instance for handling.  {@link Application} ignored them completely
          * on the local side.  Calling this function "opts in" to the new
          * behaviour, and in particular, means that unrecognized options will be
          * treated as errors.  Unrecognized options have never been ignored when
          * {@link Gio.ApplicationFlags.HANDLES_COMMAND_LINE} is unset.
          * 
-         * If {@link Gio.Application.SignalSignatures.handle_local_options | Gio.Application::handle-local-options} needs to see the list of
-         * filenames, then the use of `G_OPTION_REMAINING` is recommended.  If
-         * `arg_data` is `null` then `G_OPTION_REMAINING` can be used as a key into
-         * the options dictionary.  If you do use `G_OPTION_REMAINING` then you
-         * need to handle these arguments for yourself because once they are
+         * If `Gio.Application::handle-local-options` needs to see the list of
+         * filenames, then the use of {@link GLib.OPTION_REMAINING} is recommended.  If
+         * `arg_data` is `NULL` then {@link GLib.OPTION_REMAINING} can be used as a key
+         * into the options dictionary.  If you do use {@link GLib.OPTION_REMAINING}
+         * then you need to handle these arguments for yourself because once they are
          * consumed, they will no longer be visible to the default handling
          * (which treats them as filenames to be opened).
          * 
-         * It is important to use the proper GVariant format when retrieving
-         * the options with `g_variant_dict_lookup()`:
+         * It is important to use the proper {@link GLib.Variant} format when
+         * retrieving the options with {@link GLib.VariantDict.lookup}:
          * 
          * - for {@link GLib.OptionArg.NONE}, use `b`
          * - for {@link GLib.OptionArg.STRING}, use `&s`
@@ -8493,42 +8504,42 @@ export const _LocalFilePrototype: typeof File.prototype;
         /**
          * Adds a {@link GLib.OptionGroup} to the commandline handling of `application`.
          * 
-         * This function is comparable to `g_option_context_add_group()`.
+         * This function is comparable to {@link GLib.OptionContext.add_group}.
          * 
-         * Unlike `g_application_add_main_option_entries()`, this function does
-         * not deal with `null` `arg_data` and never transmits options to the
+         * Unlike {@link Application.add_main_option_entries}, this function does
+         * not deal with `NULL` `arg_data` and never transmits options to the
          * primary instance.
          * 
          * The reason for that is because, by the time the options arrive at the
          * primary instance, it is typically too late to do anything with them.
          * Taking the GTK option group as an example: GTK will already have been
-         * initialised by the time the {@link Gio.Application.SignalSignatures.command_line | Gio.Application::command-line} handler runs.
+         * initialised by the time the `Gio.Application::command-line` handler runs.
          * In the case that this is not the first-running instance of the
          * application, the existing instance may already have been running for
          * a very long time.
          * 
-         * This means that the options from {@link GLib.OptionGroup} are only really usable
-         * in the case that the instance of the application being run is the
+         * This means that the options from {@link GLib.OptionGroup} are only really
+         * usable in the case that the instance of the application being run is the
          * first instance.  Passing options like `--display=` or `--gdk-debug=`
          * on future runs will have no effect on the existing primary instance.
          * 
          * Calling this function will cause the options in the supplied option
-         * group to be parsed, but it does not cause you to be "opted in" to the
+         * group to be parsed, but it does not cause you to be ‘opted in’ to the
          * new functionality whereby unrecognized options are rejected even if
          * {@link Gio.ApplicationFlags.HANDLES_COMMAND_LINE} was given.
-         * @param group a {@link GLib.OptionGroup}
+         * @param group an option group
          * @since 2.40
          */
         add_option_group(group: GLib.OptionGroup): void;
 
         /**
-         * Marks `application` as busy (see `g_application_mark_busy()`) while
-         * `property` on `object` is `true`.
+         * Marks `application` as busy (see {@link Application.mark_busy}) while
+         * `property` on `object` is true.
          * 
          * The binding holds a reference to `application` while it is active, but
          * not to `object`. Instead, the binding is destroyed when `object` is
          * finalized.
-         * @param object a {@link GObject.Object}
+         * @param object an object containing the property to bind
          * @param property the name of a boolean property of `object`
          * @since 2.44
          */
@@ -8542,40 +8553,40 @@ export const _LocalFilePrototype: typeof File.prototype;
         get_application_id(): string | null;
 
         /**
-         * Gets the {@link Gio.DBusConnection} being used by the application, or `null`.
+         * Gets the {@link DBusConnection} being used by the application.
          * 
-         * If {@link Gio.Application} is using its D-Bus backend then this function will
-         * return the {@link Gio.DBusConnection} being used for uniqueness and
+         * If {@link Application} is using its D-Bus backend then this function will
+         * return the {@link DBusConnection} being used for uniqueness and
          * communication with the desktop environment and other instances of the
          * application.
          * 
-         * If {@link Gio.Application} is not using D-Bus then this function will return
-         * `null`.  This includes the situation where the D-Bus backend would
-         * normally be in use but we were unable to connect to the bus.
+         * If {@link Application} is not using D-Bus then this function will return
+         * `NULL`. This includes the situation where the D-Bus backend would
+         * normally be in use but it was not possible to connect to the bus.
          * 
          * This function must not be called before the application has been
-         * registered.  See `g_application_get_is_registered()`.
-         * @returns a {@link Gio.DBusConnection}, or `null`
+         * registered.  See {@link Application.get_is_registered}.
+         * @returns a {@link DBusConnection}
          * @since 2.34
          */
         get_dbus_connection(): DBusConnection | null;
 
         /**
-         * Gets the D-Bus object path being used by the application, or `null`.
+         * Gets the D-Bus object path being used by the application
          * 
-         * If {@link Gio.Application} is using its D-Bus backend then this function will
-         * return the D-Bus object path that {@link Gio.Application} is using.  If the
+         * If {@link Application} is using its D-Bus backend then this function will
+         * return the D-Bus object path that {@link Application} is using.  If the
          * application is the primary instance then there is an object published
          * at this path.  If the application is not the primary instance then
          * the result of this function is undefined.
          * 
-         * If {@link Gio.Application} is not using D-Bus then this function will return
-         * `null`.  This includes the situation where the D-Bus backend would
-         * normally be in use but we were unable to connect to the bus.
+         * If {@link Application} is not using D-Bus then this function will return
+         * `NULL`.  This includes the situation where the D-Bus backend would
+         * normally be in use but it was not possible to connect to the bus.
          * 
          * This function must not be called before the application has been
-         * registered.  See `g_application_get_is_registered()`.
-         * @returns the object path, or `null`
+         * registered.  See {@link Application.get_is_registered}.
+         * @returns the object path
          * @since 2.34
          */
         get_dbus_object_path(): string | null;
@@ -8593,7 +8604,7 @@ export const _LocalFilePrototype: typeof File.prototype;
          * Gets the current inactivity timeout for the application.
          * 
          * This is the amount of time (in milliseconds) after the last call to
-         * `g_application_release()` before the application stops running.
+         * {@link Application.release} before the application stops running.
          * @returns the timeout, in milliseconds
          * @since 2.28
          */
@@ -8601,8 +8612,8 @@ export const _LocalFilePrototype: typeof File.prototype;
 
         /**
          * Gets the application's current busy state, as set through
-         * `g_application_mark_busy()` or `g_application_bind_busy_property()`.
-         * @returns `true` if `application` is currently marked as busy
+         * {@link Application.mark_busy} or {@link Application.bind_busy_property}.
+         * @returns true if `application` is currently marked as busy
          * @since 2.44
          */
         get_is_busy(): boolean;
@@ -8610,9 +8621,9 @@ export const _LocalFilePrototype: typeof File.prototype;
         /**
          * Checks if `application` is registered.
          * 
-         * An application is registered if `g_application_register()` has been
+         * An application is registered if {@link Application.register} has been
          * successfully called.
-         * @returns `true` if `application` is registered
+         * @returns true if `application` is registered
          * @since 2.28
          */
         get_is_registered(): boolean;
@@ -8626,9 +8637,9 @@ export const _LocalFilePrototype: typeof File.prototype;
          * performed by the primary instance.
          * 
          * The value of this property cannot be accessed before
-         * `g_application_register()` has been called.  See
-         * `g_application_get_is_registered()`.
-         * @returns `true` if `application` is remote
+         * {@link Application.register} has been called.  See
+         * {@link Application.get_is_registered}.
+         * @returns true if `application` is remote
          * @since 2.28
          */
         get_is_remote(): boolean;
@@ -8636,7 +8647,7 @@ export const _LocalFilePrototype: typeof File.prototype;
         /**
          * Gets the resource base path of `application`.
          * 
-         * See `g_application_set_resource_base_path()` for more information.
+         * See {@link Application.set_resource_base_path} for more information.
          * @returns the base resource path, if one is set
          * @since 2.42
          */
@@ -8653,10 +8664,10 @@ export const _LocalFilePrototype: typeof File.prototype;
          * Increases the use count of `application`.
          * 
          * Use this function to indicate that the application has a reason to
-         * continue to run.  For example, `g_application_hold()` is called by GTK
+         * continue to run.  For example, {@link Application.hold} is called by GTK
          * when a toplevel window is on the screen.
          * 
-         * To cancel the hold, call `g_application_release()`.
+         * To cancel the hold, call {@link Application.release}.
          */
         hold(): void;
 
@@ -8670,7 +8681,7 @@ export const _LocalFilePrototype: typeof File.prototype;
          * use that information to indicate the state to the user (e.g. with a
          * spinner).
          * 
-         * To cancel the busy indication, use `g_application_unmark_busy()`.
+         * To cancel the busy indication, use {@link Application.unmark_busy}.
          * 
          * The application must be registered before calling this function.
          * @since 2.38
@@ -8680,20 +8691,20 @@ export const _LocalFilePrototype: typeof File.prototype;
         /**
          * Opens the given files.
          * 
-         * In essence, this results in the {@link Gio.Application.SignalSignatures.open | Gio.Application::open} signal being emitted
-         * in the primary instance.
+         * In essence, this results in the `Gio.Application::open` signal being
+         * emitted in the primary instance.
          * 
          * `n_files` must be greater than zero.
          * 
-         * `hint` is simply passed through to the ::open signal.  It is
+         * `hint` is passed through to the `Gio.Application::open` signal.  It is
          * intended to be used by applications that have multiple modes for
-         * opening files (eg: "view" vs "edit", etc).  Unless you have a need
-         * for this functionality, you should use "".
+         * opening files (for example, `"view"` vs `"edit"`).  Unless you have a need
+         * for this functionality, you should use the empty string.
          * 
          * The application must be registered before calling this function
          * and it must have the {@link Gio.ApplicationFlags.HANDLES_OPEN} flag set.
-         * @param files an array of `GFiles` to open
-         * @param hint a hint (or ""), but never `null`
+         * @param files an array of {@link File} instances to open
+         * @param hint a hint (or the empty string), but never `NULL`
          * @since 2.28
          */
         open(files: File[], hint: string): void;
@@ -8701,16 +8712,17 @@ export const _LocalFilePrototype: typeof File.prototype;
         /**
          * Immediately quits the application.
          * 
-         * Upon return to the mainloop, `g_application_run()` will return,
-         * calling only the 'shutdown' function before doing so.
+         * Upon return to the mainloop, {@link Application.run} will return,
+         * calling only the [shutdown]{@link Application.shutdown} function
+         * before doing so.
          * 
          * The hold count is ignored.
-         * Take care if your code has called `g_application_hold()` on the application and
-         * is therefore still expecting it to exist.
-         * (Note that you may have called `g_application_hold()` indirectly, for example
-         * through `gtk_application_add_window()`.)
+         * Take care if your code has called {@link Application.hold} on
+         * the application and is therefore still expecting it to exist.
+         * (Note that you may have called {@link Application.hold} indirectly,
+         * for example through `gtk_application_add_window()`.)
          * 
-         * The result of calling `g_application_run()` again after it returns is
+         * The result of calling {@link Application.run} again after it returns is
          * unspecified.
          * @since 2.32
          */
@@ -8725,30 +8737,30 @@ export const _LocalFilePrototype: typeof File.prototype;
          * application identifier as a unique bus name on the session bus using
          * GDBus.
          * 
-         * If there is no application ID or if {@link Gio.ApplicationFlags.NON_UNIQUE} was
-         * given, then this process will always become the primary instance.
+         * If there is no application ID or if {@link Gio.ApplicationFlags.NON_UNIQUE}
+         * was given, then this process will always become the primary instance.
          * 
          * Due to the internal architecture of GDBus, method calls can be
          * dispatched at any time (even if a main loop is not running).  For
          * this reason, you must ensure that any object paths that you wish to
          * register are registered before calling this function.
          * 
-         * If the application has already been registered then `true` is
+         * If the application has already been registered then true is
          * returned with no work performed.
          * 
-         * The {@link Gio.Application.SignalSignatures.startup | Gio.Application::startup} signal is emitted if registration succeeds
+         * The `Gio.Application::startup` signal is emitted if registration succeeds
          * and `application` is the primary instance (including the non-unique
          * case).
          * 
          * In the event of an error (such as `cancellable` being cancelled, or a
-         * failure to connect to the session bus), `false` is returned and `error`
+         * failure to connect to the session bus), false is returned and `error`
          * is set appropriately.
          * 
          * Note: the return value of this function is not an indicator that this
          * instance is or is not the primary instance of the application.  See
-         * `g_application_get_is_remote()` for that.
-         * @param cancellable a {@link Gio.Cancellable}, or `null`
-         * @returns `true` if registration succeeded
+         * {@link Application.get_is_remote} for that.
+         * @param cancellable a cancellable
+         * @returns true if registration succeeded
          * @since 2.28
          * @throws GLib.Error
          */
@@ -8760,7 +8772,7 @@ export const _LocalFilePrototype: typeof File.prototype;
          * When the use count reaches zero, the application will stop running.
          * 
          * Never call this function except to cancel the effect of a previous
-         * call to `g_application_hold()`.
+         * call to {@link Application.hold}.
          */
         release(): void;
 
@@ -8770,39 +8782,40 @@ export const _LocalFilePrototype: typeof File.prototype;
          * This function is intended to be run from `main()` and its return value
          * is intended to be returned by `main()`. Although you are expected to pass
          * the `argc`, `argv` parameters from `main()` to this function, it is possible
-         * to pass `null` if `argv` is not available or commandline handling is not
+         * to pass `NULL` if `argv` is not available or commandline handling is not
          * required.  Note that on Windows, `argc` and `argv` are ignored, and
          * `g_win32_get_command_line()` is called internally (for proper support
          * of Unicode commandline arguments).
          * 
-         * {@link Gio.Application} will attempt to parse the commandline arguments.  You
+         * {@link Application} will attempt to parse the commandline arguments.  You
          * can add commandline flags to the list of recognised options by way of
-         * `g_application_add_main_option_entries()`.  After this, the
-         * {@link Gio.Application.SignalSignatures.handle_local_options | Gio.Application::handle-local-options} signal is emitted, from which the
-         * application can inspect the values of its `GOptionEntrys`.
+         * {@link Application.add_main_option_entries}.  After this, the
+         * `Gio.Application::handle-local-options` signal is emitted, from which the
+         * application can inspect the values of
+         * its {@link GLib.OptionEntry} instances.
          * 
-         * {@link Gio.Application.SignalSignatures.handle_local_options | Gio.Application::handle-local-options} is a good place to handle options
+         * `Gio.Application::handle-local-options` is a good place to handle options
          * such as `--version`, where an immediate reply from the local process is
          * desired (instead of communicating with an already-running instance).
-         * A {@link Gio.Application.SignalSignatures.handle_local_options | Gio.Application::handle-local-options} handler can stop further processing
-         * by returning a non-negative value, which then becomes the exit status of
-         * the process.
+         * A `Gio.Application::handle-local-options` handler can stop further
+         * processing by returning a non-negative value, which then becomes
+         * the exit status of the process.
          * 
          * What happens next depends on the flags: if
-         * {@link Gio.ApplicationFlags.HANDLES_COMMAND_LINE} was specified then the remaining
-         * commandline arguments are sent to the primary instance, where a
-         * {@link Gio.Application.SignalSignatures.command_line | Gio.Application::command-line} signal is emitted.  Otherwise, the
+         * {@link Gio.ApplicationFlags.HANDLES_COMMAND_LINE} was specified then
+         * the remaining commandline arguments are sent to the primary instance, where a
+         * `Gio.Application::command-line` signal is emitted.  Otherwise, the
          * remaining commandline arguments are assumed to be a list of files.
          * If there are no files listed, the application is activated via the
-         * {@link Gio.Application.SignalSignatures.activate | Gio.Application::activate} signal.  If there are one or more files, and
-         * {@link Gio.ApplicationFlags.HANDLES_OPEN} was specified then the files are opened
-         * via the {@link Gio.Application.SignalSignatures.open | Gio.Application::open} signal.
+         * `Gio.Application::activate` signal.  If there are one or more files, and
+         * {@link Gio.ApplicationFlags.HANDLES_OPEN} was specified then the files
+         * are opened via the `Gio.Application::open` signal.
          * 
          * If you are interested in doing more complicated local handling of the
-         * commandline then you should implement your own {@link Gio.Application} subclass
-         * and override `local_command_line()`. In this case, you most likely want
-         * to return `true` from your `local_command_line()` implementation to
-         * suppress the default handling. See
+         * commandline then you should implement your own {@link Application} subclass
+         * and override {@link Application.local_command_line}. In this case,
+         * you most likely want to return true from your implementation to suppress
+         * the default handling. See
          * [gapplication-example-cmdline2.c](https://gitlab.gnome.org/GNOME/glib/-/blob/HEAD/gio/tests/gapplication-example-cmdline2.c)
          * for an example.
          * 
@@ -8811,36 +8824,37 @@ export const _LocalFilePrototype: typeof File.prototype;
          * non-zero then the default main context is iterated until the use count
          * falls to zero, at which point 0 is returned.
          * 
-         * If the {@link Gio.ApplicationFlags.IS_SERVICE} flag is set, then the service will
-         * run for as much as 10 seconds with a use count of zero while waiting
+         * If the {@link Gio.ApplicationFlags.IS_SERVICE} flag is set, then the service
+         * will run for as much as 10 seconds with a use count of zero while waiting
          * for the message that caused the activation to arrive.  After that,
          * if the use count falls to zero the application will exit immediately,
-         * except in the case that `g_application_set_inactivity_timeout()` is in
+         * except in the case that {@link Application.set_inactivity_timeout} is in
          * use.
          * 
-         * This function sets the prgname (g_set_prgname()), if not already set,
-         * to the basename of argv[0].
+         * This function sets the prgname ({@link GLib.set_prgname}), if not already set,
+         * to the basename of `argv[0]`.
          * 
-         * Much like `g_main_loop_run()`, this function will acquire the main context
-         * for the duration that the application is running.
+         * Much like {@link GLib.MainLoop.run}, this function will acquire
+         * the main context for the duration that the application is running.
          * 
          * Since 2.40, applications that are not explicitly flagged as services
          * or launchers (ie: neither {@link Gio.ApplicationFlags.IS_SERVICE} or
-         * {@link Gio.ApplicationFlags.IS_LAUNCHER} are given as flags) will check (from the
-         * default handler for local_command_line) if "--gapplication-service"
-         * was given in the command line.  If this flag is present then normal
-         * commandline processing is interrupted and the
-         * {@link Gio.ApplicationFlags.IS_SERVICE} flag is set.  This provides a "compromise"
-         * solution whereby running an application directly from the commandline
-         * will invoke it in the normal way (which can be useful for debugging)
-         * while still allowing applications to be D-Bus activated in service
+         * {@link Gio.ApplicationFlags.IS_LAUNCHER} are given as flags) will check
+         * (from the default handler for
+         * [local_command_line]{@link Application.local_command_line})
+         * if `--gapplication-service` was given in the command line.  If this flag
+         * is present then normal commandline processing is interrupted and the
+         * {@link Gio.ApplicationFlags.IS_SERVICE} flag is set.  This provides
+         * a ‘compromise’ solution whereby running an application directly from the
+         * commandline will invoke it in the normal way (which can be useful for
+         * debugging) while still allowing applications to be D-Bus activated in service
          * mode.  The D-Bus service file should invoke the executable with
-         * "--gapplication-service" as the sole commandline argument.  This
+         * `--gapplication-service` as the sole commandline argument.  This
          * approach is suitable for use by most graphical applications but
          * should not be used from applications like editors that need precise
          * control over when processes invoked via the commandline will exit and
          * what their exit status will be.
-         * @param argv the argv from `main()`, or `null`
+         * @param argv the argv from `main()`
          * @returns the exit status
          * @since 2.28
          */
@@ -8869,36 +8883,36 @@ export const _LocalFilePrototype: typeof File.prototype;
          * execution of the application, as long as `id` is the same string.
          * 
          * `id` may be `NULL`, but it is impossible to replace or withdraw
-         * notifications without an id.
+         * notifications without an ID.
          * 
          * If `notification` is no longer relevant, it can be withdrawn with
          * {@link Gio.Application.withdraw_notification}.
          * 
          * It is an error to call this function if `application` has no
          * application ID.
-         * @param id id of the notification, or `null`
-         * @param notification the {@link Gio.Notification} to send
+         * @param id an ID for the notification
+         * @param notification the notification to send
          * @since 2.40
          */
         send_notification(id: string | null, notification: Notification): void;
 
         /**
-         * This used to be how actions were associated with a {@link Gio.Application}.
-         * Now there is {@link Gio.ActionMap} for that.
-         * @param action_group a {@link Gio.ActionGroup}, or `null`
+         * This used to be how actions were associated with a {@link Application}.
+         * Now there is {@link ActionMap} for that.
+         * @param action_group an action group
          * @since 2.28
-         * @deprecated since 2.32: Use the {@link Gio.ActionMap} interface instead.  Never ever mix use of this API with use of {@link Gio.ActionMap} on the same `application` or things will go very badly wrong.  This function is known to introduce buggy behaviour (ie: signals not emitted on changes to the action group), so you should really use {@link Gio.ActionMap} instead.
+         * @deprecated since 2.32: Use the {@link ActionMap} interface instead.  Never ever mix use of this API with use of {@link ActionMap} on the same `application` or things will go very badly wrong.  This function is known to introduce buggy behaviour (ie: signals not emitted on changes to the action group), so you should really use {@link ActionMap} instead.
          */
         set_action_group(action_group: ActionGroup | null): void;
 
         /**
          * Sets the unique identifier for `application`.
          * 
-         * The application id can only be modified if `application` has not yet
+         * The application ID can only be modified if `application` has not yet
          * been registered.
          * 
-         * If non-`null`, the application id must be valid.  See
-         * `g_application_id_is_valid()`.
+         * If non-`NULL`, the application ID must be valid.  See
+         * {@link Application.id_is_valid}.
          * @param application_id the identifier for `application`
          * @since 2.28
          */
@@ -8906,11 +8920,11 @@ export const _LocalFilePrototype: typeof File.prototype;
 
         /**
          * Sets or unsets the default application for the process, as returned
-         * by `g_application_get_default()`.
+         * by {@link Application.get_default}.
          * 
          * This function does not take its own reference on `application`.  If
          * `application` is destroyed then the default application will revert
-         * back to `null`.
+         * back to `NULL`.
          * @since 2.32
          */
         set_default(): void;
@@ -8931,10 +8945,10 @@ export const _LocalFilePrototype: typeof File.prototype;
          * Sets the current inactivity timeout for the application.
          * 
          * This is the amount of time (in milliseconds) after the last call to
-         * `g_application_release()` before the application stops running.
+         * {@link Application.release} before the application stops running.
          * 
          * This call has no side effects of its own.  The value set here is only
-         * used for next time `g_application_release()` drops the use count to
+         * used for next time {@link Application.release} drops the use count to
          * zero.  Any timeouts currently in progress are not impacted.
          * @param inactivity_timeout the timeout, in milliseconds
          * @since 2.28
@@ -8944,20 +8958,23 @@ export const _LocalFilePrototype: typeof File.prototype;
         /**
          * Adds a description to the `application` option context.
          * 
-         * See `g_option_context_set_description()` for more information.
-         * @param description a string to be shown in `--help` output  after the list of options, or `null`
+         * See {@link GLib.OptionContext.set_description} for more information.
+         * @param description a string to be shown in `--help` output  after the list of options
          * @since 2.56
          */
         set_option_context_description(description: string | null): void;
 
         /**
-         * Sets the parameter string to be used by the commandline handling of `application`.
+         * Sets the parameter string to be used by the commandline handling
+         * of `application`.
          * 
-         * This function registers the argument to be passed to `g_option_context_new()`
-         * when the internal {@link GLib.OptionContext} of `application` is created.
+         * This function registers the argument to be passed to
+         * {@link GLib.OptionContext.new} when the internal {@link GLib.OptionContext}
+         * of `application` is created.
          * 
-         * See `g_option_context_new()` for more information about `parameter_string`.
-         * @param parameter_string a string which is displayed   in the first line of `--help` output, after the usage summary `programname [OPTION...]`.
+         * See {@link GLib.OptionContext.new} for more information
+         * about `parameter_string`.
+         * @param parameter_string a string which is displayed   in the first line of `--help` output, after the usage summary   `programname [OPTION...]`
          * @since 2.56
          */
         set_option_context_parameter_string(parameter_string: string | null): void;
@@ -8965,8 +8982,8 @@ export const _LocalFilePrototype: typeof File.prototype;
         /**
          * Adds a summary to the `application` option context.
          * 
-         * See `g_option_context_set_summary()` for more information.
-         * @param summary a string to be shown in `--help` output  before the list of options, or `null`
+         * See {@link GLib.OptionContext.set_summary} for more information.
+         * @param summary a string to be shown in `--help` output  before the list of options
          * @since 2.56
          */
         set_option_context_summary(summary: string | null): void;
@@ -8980,30 +8997,30 @@ export const _LocalFilePrototype: typeof File.prototype;
          * fixed names relative to the given base path.
          * 
          * By default, the resource base path is determined from the application
-         * ID by prefixing '/' and replacing each '.' with '/'.  This is done at
-         * the time that the {@link Gio.Application} object is constructed.  Changes to
+         * ID by prefixing `/` and replacing each `.` with `/`.  This is done at
+         * the time that the {@link Application} object is constructed.  Changes to
          * the application ID after that point will not have an impact on the
          * resource base path.
          * 
-         * As an example, if the application has an ID of "org.example.app" then
-         * the default resource base path will be "/org/example/app".  If this
-         * is a `GtkApplication` (and you have not manually changed the path)
-         * then Gtk will then search for the menus of the application at
-         * "/org/example/app/gtk/menus.ui".
+         * As an example, if the application has an ID of `org.example.app` then
+         * the default resource base path will be `/org/example/app`.  If this
+         * is a [`GtkApplication`](https://docs.gtk.org/gtk4/class.Application.html)
+         * (and you have not manually changed the path) then GTK will then search
+         * for the menus of the application at `/org/example/app/gtk/menus.ui`.
          * 
-         * See {@link Gio.Resource} for more information about adding resources to your
+         * See {@link Resource} for more information about adding resources to your
          * application.
          * 
          * You can disable automatic resource loading functionality by setting
-         * the path to `null`.
+         * the path to `NULL`.
          * 
          * Changing the resource base path once the application is running is
          * not recommended.  The point at which the resource path is consulted
          * for forming paths for various purposes is unspecified.  When writing
-         * a sub-class of {@link Gio.Application} you should either set the
-         * {@link Gio.Application.resource_base_path} property at construction time, or call
-         * this function during the instance initialization. Alternatively, you
-         * can call this function in the {@link Gio.ApplicationClass}.startup virtual function,
+         * a sub-class of {@link Application} you should either set the
+         * {@link Application.resource_base_path} property at construction time,
+         * or call this function during the instance initialization. Alternatively, you
+         * can call this function in the {@link Application.startup} virtual function,
          * before chaining up to the parent implementation.
          * @param resource_path the resource path to use
          * @since 2.42
@@ -9024,8 +9041,8 @@ export const _LocalFilePrototype: typeof File.prototype;
         /**
          * Destroys a binding between `property` and the busy state of
          * `application` that was previously created with
-         * `g_application_bind_busy_property()`.
-         * @param object a {@link GObject.Object}
+         * {@link Application.bind_busy_property}.
+         * @param object an object containing the property to unbind
          * @param property the name of a boolean property of `object`
          * @since 2.44
          */
@@ -9038,14 +9055,14 @@ export const _LocalFilePrototype: typeof File.prototype;
          * to other processes.
          * 
          * This function must only be called to cancel the effect of a previous
-         * call to `g_application_mark_busy()`.
+         * call to {@link Application.mark_busy}.
          * @since 2.38
          */
         unmark_busy(): void;
 
         /**
          * Withdraws a notification that was sent with
-         * `g_application_send_notification()`.
+         * {@link Application.send_notification}.
          * 
          * This call does nothing if a notification with `id` doesn't exist or
          * the notification was never sent.
@@ -9057,7 +9074,7 @@ export const _LocalFilePrototype: typeof File.prototype;
          * Note that notifications are dismissed when the user clicks on one
          * of the buttons in a notification or triggers its default action, so
          * there is no need to explicitly withdraw the notification in that case.
-         * @param id id of a previously sent notification
+         * @param id the ID of a previously sent notification
          * @since 2.40
          */
         withdraw_notification(id: string): void;
@@ -23900,43 +23917,6 @@ export const _LocalFilePrototype: typeof File.prototype;
 
         /** @signal */
         emit<K extends keyof IOModule.SignalSignatures>(signal: K, ...args: GObject.GjsParameters<IOModule.SignalSignatures[K]>): void;
-
-        // Static methods
-        /**
-         * Optional API for GIO modules to implement.
-         * 
-         * Should return a list of all the extension points that may be
-         * implemented in this module.
-         * 
-         * This method will not be called in normal use, however it may be
-         * called when probing existing modules and recording which extension
-         * points that this model is used for. This means we won't have to
-         * load and initialize this module unless its needed.
-         * 
-         * If this function is not implemented by the module the module will
-         * always be loaded, initialized and then unloaded on application
-         * startup so that it can register its extension points during init.
-         * 
-         * Note that a module need not actually implement all the extension
-         * points that `g_io_module_query()` returns, since the exact list of
-         * extension may depend on runtime issues. However all extension
-         * points actually implemented must be returned by `g_io_module_query()`
-         * (if defined).
-         * 
-         * When installing a module that implements `g_io_module_query()` you must
-         * run gio-querymodules in order to build the cache files required for
-         * lazy loading.
-         * 
-         * Since 2.56, this function should be named `g_io_<modulename>_query`, where
-         * `modulename` is the plugin’s filename with the `lib` or `libgio` prefix and
-         * everything after the first dot removed, and with `-` replaced with `_`
-         * throughout. For example, `libgiognutls-helper.so` becomes `gnutls_helper`.
-         * Using the new symbol names avoids name clashes when building modules
-         * statically. The old symbol names continue to be supported, but cannot be used
-         * for static builds.
-         * @since 2.24
-         */
-        static query(): string[];
 
         /**
          * Calls the `complete_interface_info` function from the

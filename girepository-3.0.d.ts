@@ -713,11 +713,12 @@ export namespace GIRepository {
          * 
          * The container is the parent {@link GIRepository.BaseInfo}. For instance, the parent of a
          * {@link GIRepository.FunctionInfo} is an {@link GIRepository.ObjectInfo} or
-         * {@link GIRepository.InterfaceInfo}.
-         * @returns the container
+         * {@link GIRepository.InterfaceInfo}. Top-level metadata entries do not have
+         * parents.
+         * @returns the container, or `NULL` if there is none
          * @since 2.80
          */
-        get_container(): BaseInfo;
+        get_container(): BaseInfo | null;
 
         /**
          * Obtain the name of the `info`.
@@ -2770,9 +2771,19 @@ export namespace GIRepository {
         get_interface(): BaseInfo | null;
 
         /**
-         * Obtain the parameter type `n`, or `NULL` if the type is not an array.
-         * @param n index of the parameter
-         * @returns the param type info, or `NULL` if the   type is not an array
+         * Returns the `n`-th parameter type of the `info` type.
+         * 
+         * This is used for ‘generic container’ types, such as
+         * {@link GIRepository.TypeTag.ARRAY}, {@link GIRepository.TypeTag.GLIST}
+         * and {@link GIRepository.TypeTag.GSLIST} (where `n` can only be 0),
+         * or {@link GIRepository.TypeTag.GHASH} (where there are 2 type parameters).
+         * 
+         * If `info` is not a type with nested type parameters, this function
+         * returns `NULL`.
+         * 
+         * It is an error to call this function with an invalid `n`.
+         * @param n the index of the type parameter
+         * @returns the info of the type parameter
          * @since 2.80
          */
         get_param_type(n: number): TypeInfo | null;

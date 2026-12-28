@@ -59149,7 +59149,7 @@ export interface Builder {
          * @param sequence a {@link Gdk.EventSequence}
          * @param state the sequence state
          * @returns `true` if `sequence` is handled by `gesture`,   and the state is changed successfully
-         * @deprecated since 4.10.: Use {@link Gtk.Gesture.set_state}
+         * @deprecated since 4.10: Use {@link Gtk.Gesture.set_state}
          */
         set_sequence_state(sequence: Gdk.EventSequence, state: EventSequenceState): boolean;
 
