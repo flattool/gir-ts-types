@@ -10505,8 +10505,61 @@ export interface Builder {
      * The message is shown with the {@link Gtk.AlertDialog.choose}
      * function.
      * 
+     * An example using {@link Gtk.AlertDialog.choose}:
+     * ```c
+     * static void
+     * alert_cb (GObject *source_object,
+     *           GAsyncResult *res,
+     *           gpointer data)
+     * {
+     *   GtkAlertDialog *dialog = GTK_ALERT_DIALOG (source_object);
+     *   GError *error = NULL;
+     *   int button_index = gtk_alert_dialog_choose_finish (dialog, res, &error);
+     * 
+     *   if (button_index == -1)
+     *     {
+     *       g_printerr ("Error: %s\n", error->message);
+     *       g_error_free (error);
+     *       return;
+     *     }
+     * 
+     *   if (button_index == 0)
+     *     {
+     *       g_print ("User clicked Cancel\n");
+     *     }
+     *   else if (button_index == 1)
+     *     {
+     *       g_print ("User clicked Delete\n");
+     *     }
+     * }
+     * 
+     * ...
+     * 
+     *   const char *buttons[] = { "Cancel", "Delete", NULL };
+     *   GtkAlertDialog *dialog = gtk_alert_dialog_new ("Delete this file?");
+     * 
+     *   gtk_alert_dialog_set_detail (dialog, "This action cannot be undone.");
+     *   gtk_alert_dialog_set_buttons (dialog, buttons);
+     * 
+     *   gtk_alert_dialog_choose (dialog, GTK_WINDOW (main_window),
+     *                           NULL, alert_cb, NULL);
+     * 
+     *   g_object_unref (dialog);
+     * ```
+     * 
      * If you don't need to wait for a button to be clicked, you can use
      * {@link Gtk.AlertDialog.show}.
+     * 
+     * An example using {@link Gtk.AlertDialog.show}:
+     * ```c
+     * GtkAlertDialog *alert_dialog = gtk_alert_dialog_new ("File \"%s\" saved", filename);
+     * 
+     * gtk_alert_dialog_set_detail (alert_dialog,
+     *                              "Your changes were written to disk.");
+     * 
+     * gtk_alert_dialog_show (alert_dialog, parent_window);
+     * g_object_unref (alert_dialog);
+     * ```
      * @gir-type Class
      * @since 4.10
      */
