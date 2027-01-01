@@ -4504,6 +4504,26 @@ export namespace Gsk {
         add_segment(path: Path, start: PathPoint, end: PathPoint): void;
 
         /**
+         * Adds a superellipse as a new contour.
+         * 
+         * This is a generalized rounded rectangle where the corner shapes are
+         * superellipse arcs with the given exponents instead of ellipse arcs.
+         * 
+         * The wikipedia article about [superellipses](https://en.wikipedia.org/wiki/Superellipse)
+         * explains these shapes and has helpful illustrations. The well-known
+         * [squircle](https://en.wikipedia.org/wiki/Squircle) is an example of
+         * a superellipse that has an exponent of 4.
+         * 
+         * If the exponent is 2, then a superellipse is just a regular ellipse, and a
+         * generalized rounded rectangle with an exponent of 2 is just a regular rounded
+         * rectangle.
+         * @param rect the rounded rectangle
+         * @param exponent the superellipse exponents for the corner arcs,     must be >= 0
+         * @since 4.26
+         */
+        add_superellipse(rect: RoundedRect, exponent: number[]): void;
+
+        /**
          * Adds an elliptical arc from the current point to `x2`, `y2`
          * with `x1`, `y1` determining the tangent directions.
          * 
