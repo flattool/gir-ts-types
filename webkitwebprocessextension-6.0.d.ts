@@ -315,6 +315,46 @@ export namespace WebKitWebProcessExtension {
          */
         PASTE_AS_PLAIN_TEXT = 45,
         /**
+         * Scale the PDF document to fit the view. Since 2.56
+         */
+        PDF_AUTO_SIZE = 46,
+        /**
+         * Zoom into the PDF document. Since 2.56
+         */
+        PDF_ZOOM_IN = 47,
+        /**
+         * Zoom out of the PDF document. Since 2.56
+         */
+        PDF_ZOOM_OUT = 48,
+        /**
+         * Show the PDF document at its actual size. Since 2.56
+         */
+        PDF_ACTUAL_SIZE = 49,
+        /**
+         * Show one page of the PDF document at a time. Since 2.56
+         */
+        PDF_SINGLE_PAGE = 50,
+        /**
+         * Show the pages of the PDF document in a single scrolling column. Since 2.56
+         */
+        PDF_SINGLE_PAGE_CONTINUOUS = 51,
+        /**
+         * Show two pages of the PDF document at a time. Since 2.56
+         */
+        PDF_TWO_PAGES = 52,
+        /**
+         * Show the pages of the PDF document side by side in a scrolling view. Since 2.56
+         */
+        PDF_TWO_PAGES_CONTINUOUS = 53,
+        /**
+         * Go to the next page of the PDF document. Since 2.56
+         */
+        PDF_NEXT_PAGE = 54,
+        /**
+         * Go to the previous page of the PDF document. Since 2.56
+         */
+        PDF_PREVIOUS_PAGE = 55,
+        /**
          * Custom action defined by applications.
          */
         CUSTOM = 10000,
@@ -1986,6 +2026,7 @@ export namespace WebKitWebProcessExtension {
          * @param message a {@link WebKitWebProcessExtension.UserMessage}
          * @param cancellable a {@link Gio.Cancellable} or `null` to ignore
          * @since 2.28
+         * @deprecated since 2.56
          */
         send_message_to_view(message: UserMessage, cancellable: Gio.Cancellable | null): globalThis.Promise<UserMessage>;
 
@@ -1999,6 +2040,7 @@ export namespace WebKitWebProcessExtension {
          * @param cancellable a {@link Gio.Cancellable} or `null` to ignore
          * @param callback A {@link Gio.AsyncReadyCallback} to call when the request is satisfied or `null`
          * @since 2.28
+         * @deprecated since 2.56
          */
         send_message_to_view(message: UserMessage, cancellable: Gio.Cancellable | null, callback: Gio.AsyncReadyCallback<this> | null): void;
 
@@ -2012,6 +2054,7 @@ export namespace WebKitWebProcessExtension {
          * @param cancellable a {@link Gio.Cancellable} or `null` to ignore
          * @param callback A {@link Gio.AsyncReadyCallback} to call when the request is satisfied or `null`
          * @since 2.28
+         * @deprecated since 2.56
          */
         send_message_to_view(message: UserMessage, cancellable: Gio.Cancellable | null, callback?: Gio.AsyncReadyCallback<this> | null): globalThis.Promise<UserMessage> | void;
 
@@ -2020,6 +2063,7 @@ export namespace WebKitWebProcessExtension {
          * @param result a {@link Gio.AsyncResult}
          * @returns a {@link WebKitWebProcessExtension.UserMessage} with the reply or `null` in case of error.
          * @since 2.28
+         * @deprecated since 2.56
          * @throws GLib.Error
          */
         send_message_to_view_finish(result: Gio.AsyncResult): UserMessage;

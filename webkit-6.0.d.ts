@@ -53,6 +53,36 @@ export namespace WebKit {
 
 
     /**
+     * Enum values used to denote the various errors related to a {@link ApplicationManifest}.
+     * @gir-type Struct
+     */
+    class ApplicationManifestError extends GLib.Error {
+        static $gtype: GObject.GType<GLib.Error>;
+
+        // Static fields
+        /**
+         * The web view that loaded the manifest no longer exists
+         */
+        static WEB_VIEW_CLOSED: number;
+
+        /**
+         * The icon resource could not be loaded
+         */
+        static ICON_LOAD_FAILED: number;
+
+        // Constructors
+        constructor(options: { message: string; code: number });
+
+        // Static methods
+        /**
+         * Gets the quark for the domain of application manifest errors.
+         * @since 2.56
+         */
+        static quark(): GLib.Quark;
+    }
+
+
+    /**
      * @gir-type Enum
      */
     export namespace AuthenticationScheme {
@@ -392,6 +422,46 @@ export namespace WebKit {
          */
         PASTE_AS_PLAIN_TEXT = 45,
         /**
+         * Scale the PDF document to fit the view. Since 2.56
+         */
+        PDF_AUTO_SIZE = 46,
+        /**
+         * Zoom into the PDF document. Since 2.56
+         */
+        PDF_ZOOM_IN = 47,
+        /**
+         * Zoom out of the PDF document. Since 2.56
+         */
+        PDF_ZOOM_OUT = 48,
+        /**
+         * Show the PDF document at its actual size. Since 2.56
+         */
+        PDF_ACTUAL_SIZE = 49,
+        /**
+         * Show one page of the PDF document at a time. Since 2.56
+         */
+        PDF_SINGLE_PAGE = 50,
+        /**
+         * Show the pages of the PDF document in a single scrolling column. Since 2.56
+         */
+        PDF_SINGLE_PAGE_CONTINUOUS = 51,
+        /**
+         * Show two pages of the PDF document at a time. Since 2.56
+         */
+        PDF_TWO_PAGES = 52,
+        /**
+         * Show the pages of the PDF document side by side in a scrolling view. Since 2.56
+         */
+        PDF_TWO_PAGES_CONTINUOUS = 53,
+        /**
+         * Go to the next page of the PDF document. Since 2.56
+         */
+        PDF_NEXT_PAGE = 54,
+        /**
+         * Go to the previous page of the PDF document. Since 2.56
+         */
+        PDF_PREVIOUS_PAGE = 55,
+        /**
          * Custom action defined by applications.
          */
         CUSTOM = 10000,
@@ -615,6 +685,52 @@ export namespace WebKit {
     /**
      * @gir-type Enum
      */
+    export namespace GlobalPrivacyControlPolicy {
+        export const $gtype: GObject.GType<GlobalPrivacyControlPolicy>;
+    }
+
+    /**
+     * Values used to specify how the Global Privacy Control signal is applied
+     * on navigations.
+     * 
+     * The policy is configured using the {@link WebsitePolicies.global_privacy_control}
+     * property. It applies to main frame navigations, and is inherited by subframes
+     * and subrequests. Setting a different policy for subframes or subrequests
+     * is ignored.
+     * 
+     * ::: seealso
+     *     [Global Privacy Control specification](https://www.w3.org/TR/gpc).
+     * @gir-type Enum
+     * @since 2.56
+     */
+    enum GlobalPrivacyControlPolicy {
+        /**
+         * Do not configure Global
+         *    Privacy Control. The `Sec-GPC` request header is not set and
+         *    `navigator.globalPrivacyControl` is undefined.
+         */
+        UNSET = 0,
+        /**
+         * Enable Global Privacy
+         *    Control. Both `navigator.globalPrivacyControl` and the `Sec-GPC: 1`
+         *    request header are set for the main frame, its subframes, and their
+         *    subresources. The header is sent to secure origins: local addresses,
+         *    and secure URI schemes (like HTTPS).
+         *    (see {@link WebContext.register_uri_scheme}).
+         */
+        ENABLED = 1,
+        /**
+         * Explicitly disable
+         *    Global Privacy Control. The `Sec-GPC` request header is not set and
+         *    `navigator.globalPrivacyControl` is set to `false`.
+         */
+        DISABLED = 2,
+    }
+
+
+    /**
+     * @gir-type Enum
+     */
     export namespace HardwareAccelerationPolicy {
         export const $gtype: GObject.GType<HardwareAccelerationPolicy>;
     }
@@ -633,6 +749,64 @@ export namespace WebKit {
          * Hardware acceleration is always disabled, even for websites requesting it.
          */
         NEVER = 1,
+    }
+
+
+    /**
+     * @gir-type Enum
+     */
+    export namespace InputEnterKeyHint {
+        export const $gtype: GObject.GType<InputEnterKeyHint>;
+    }
+
+    /**
+     * Enum values used to describe the action of the “Enter” key of the active
+     * editable element, as requested by its [`enterkeyhint` HTML
+     * attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/enterkeyhint).
+     * Input methods can use it to choose the label of the “Enter” key of an
+     * on-screen keyboard.
+     * 
+     * Unlike {@link InputPurpose}, this does not indicate which characters the
+     * element expects. When the value is different from
+     * {@link WebKit.InputEnterKeyHint.UNSPECIFIED}, input methods should prefer it to
+     * any “Enter” key action they derive from the purpose, like the one of
+     * {@link WebKit.InputPurpose.SEARCH}.
+     * @gir-type Enum
+     * @since 2.56
+     */
+    enum InputEnterKeyHint {
+        /**
+         * No enter key action was requested
+         */
+        UNSPECIFIED = 0,
+        /**
+         * Insert a new line
+         */
+        ENTER = 1,
+        /**
+         * Nothing more to input, close the input method
+         */
+        DONE = 2,
+        /**
+         * Take the user to the target of the typed text
+         */
+        GO = 3,
+        /**
+         * Take the user to the next field accepting text
+         */
+        NEXT = 4,
+        /**
+         * Take the user to the previous field accepting text
+         */
+        PREVIOUS = 5,
+        /**
+         * Take the user to the results of the typed search terms
+         */
+        SEARCH = 6,
+        /**
+         * Deliver the typed text to its target
+         */
+        SEND = 7,
     }
 
 
@@ -913,6 +1087,19 @@ export namespace WebKit {
          * Load failure due to missing file
          */
         static FILE_DOES_NOT_EXIST: number;
+
+        /**
+         * Load failure due to a redirect
+         *     loop caused by upgrading the navigation to HTTPS. Since: 2.56
+         */
+        static HTTPS_UPGRADE_REDIRECT_LOOP: number;
+
+        /**
+         * Load failure due to the
+         *     navigation being for a non-upgradable HTTP URI while
+         *     {@link WebKit.UpgradeToHTTPSPolicy.ERROR_ON_FAILURE} is in effect. Since: 2.56
+         */
+        static HTTP_NAVIGATION_WITH_HTTPS_ONLY: number;
 
         // Constructors
         constructor(options: { message: string; code: number });
@@ -1261,6 +1448,80 @@ export namespace WebKit {
 
 
     /**
+     * @gir-type Enum
+     */
+    export namespace UpgradeToHTTPSPolicy {
+        export const $gtype: GObject.GType<UpgradeToHTTPSPolicy>;
+    }
+
+    /**
+     * Enum values used to specify how HTTP navigations are upgraded to HTTPS.
+     * 
+     * This is an optimistic upgrade attempted without any prior knowledge about the
+     * host. This is unlike and independent of HSTS which will never downgrade to
+     * HTTP.
+     * 
+     * Only main frame navigations are upgraded; requests to localhost and to IP
+     * addresses are never upgraded. Falling back to HTTP is never done for TLS
+     * failures, which always fail the load.
+     * @gir-type Enum
+     * @since 2.56
+     */
+    enum UpgradeToHTTPSPolicy {
+        /**
+         * Do not request an upgrade.
+         *     Note that this does not disable HSTS, which applies to every navigation.
+         */
+        KEEP_AS_REQUESTED = 0,
+        /**
+         * Upgrade HTTP
+         *     navigations to HTTPS, silently falling back to HTTP if the HTTPS load
+         *     fails. Cleartext HTTP is still allowed for navigations that cannot be
+         *     upgraded.
+         */
+        AUTOMATIC_FALLBACK_TO_HTTP = 1,
+        /**
+         * Upgrade HTTP navigations to
+         *     HTTPS and never load insecurely. Navigations that cannot be upgraded, and
+         *     upgraded navigations whose HTTPS load fails, fail with
+         *     {@link WebKit.NetworkError.HTTP_NAVIGATION_WITH_HTTPS_ONLY}. This applies to
+         *     every scheme that is not registered as secure, not only HTTP, so custom
+         *     schemes need {@link SecurityManager.register_uri_scheme_as_secure} to
+         *     remain loadable.
+         */
+        ERROR_ON_FAILURE = 2,
+    }
+
+
+    /**
+     * @gir-type Enum
+     */
+    export namespace UserAgentType {
+        export const $gtype: GObject.GType<UserAgentType>;
+    }
+
+    /**
+     * Enum values used to specify the type of user agent string.
+     * @gir-type Enum
+     * @since 2.56
+     */
+    enum UserAgentType {
+        /**
+         * Default user agent.
+         */
+        DEFAULT = 0,
+        /**
+         * Desktop user agent.
+         */
+        DESKTOP = 1,
+        /**
+         * Mobile user agent.
+         */
+        MOBILE = 2,
+    }
+
+
+    /**
      * Errors that can occur while compiling content filters.
      * @gir-type Struct
      */
@@ -1391,6 +1652,61 @@ export namespace WebKit {
          *   sheets may still override it.
          */
         AUTHOR = 1,
+    }
+
+
+    /**
+     * Enum values used to denote errors happening when loading a {@link WebExtensionContext}.
+     * @gir-type Struct
+     */
+    class WebExtensionContextError extends GLib.Error {
+        static $gtype: GObject.GType<GLib.Error>;
+
+        // Static fields
+        /**
+         * An unknown error occurred.
+         */
+        static UNKNOWN: number;
+
+        /**
+         * The context is already loaded by a controller.
+         */
+        static ALREADY_LOADED: number;
+
+        /**
+         * The context is not loaded by a controller.
+         */
+        static NOT_LOADED: number;
+
+        /**
+         * Another context is already using the specified base URL.
+         */
+        static BASE_URL_ALREADY_IN_USE: number;
+
+        /**
+         * The extension does not have background content.
+         */
+        static NO_BACKGROUND_CONTENT: number;
+
+        /**
+         * An error occurred when loading the background content.
+         */
+        static BACKGROUND_CONTENT_FAILED_TO_LOAD: number;
+
+        /**
+         * A script error occurred, such as an uncaught exception, unhandled promise rejection, or a call to console.error().
+         */
+        static SCRIPT_EXECUTION: number;
+
+        // Constructors
+        constructor(options: { message: string; code: number });
+
+        // Static methods
+        /**
+         * Gets the quark for the domain of Web Extension Context errors.
+         * @since 2.56
+         */
+        static quark(): GLib.Quark;
     }
 
 
@@ -1693,7 +2009,7 @@ export namespace WebKit {
      * Like `webkit_get_micro_version()`, but from the headers used at
      * application compile time, rather than from the library linked
      * against at application run time.
-     * @default 5
+     * @default 2
      */
     const MICRO_VERSION: number;
 
@@ -1701,9 +2017,16 @@ export namespace WebKit {
      * Like `webkit_get_minor_version()`, but from the headers used at
      * application compile time, rather than from the library linked
      * against at application run time.
-     * @default 54
+     * @default 55
      */
     const MINOR_VERSION: number;
+
+    /**
+     * Gets the quark for the domain of application manifest errors.
+     * @returns application manifest error domain.
+     * @since 2.56
+     */
+    function application_manifest_error_quark(): GLib.Quark;
 
     /**
      * Gets the quark for the domain of download errors.
@@ -1850,6 +2173,13 @@ export namespace WebKit {
      * @returns user message error domain.
      */
     function user_message_error_quark(): GLib.Quark;
+
+    /**
+     * Gets the quark for the domain of Web Extension Context errors.
+     * @returns web extension context error domain.
+     * @since 2.56
+     */
+    function web_extension_context_error_quark(): GLib.Quark;
 
     /**
      * Gets the quark for the domain of Web Extension errors.
@@ -2053,9 +2383,20 @@ export namespace WebKit {
          */
         UPPERCASE_SENTENCES = 16,
         /**
-         * Suggest to not show an onscreen keyboard
+         * Suggest to not show an onscreen keyboard. It is set when the
+         *   editable element has inputmode="none", and when the input hints are set while the user is not
+         *   interacting with the page, for example when a script focuses the element or changes its type or
+         *   inputmode outside of a mouse, keyboard or touch event handler. The user might have closed the
+         *   onscreen keyboard, so it should not be opened again automatically in that case.
          */
         INHIBIT_OSK = 32,
+        /**
+         * Request that the input method should not update personalized data
+         *   (like typing history). It is set for a password field, and kept after its type is changed, for
+         *   example to text to reveal the password.
+         *   Since: 2.56
+         */
+        PRIVATE = 64,
     }
 
 
@@ -2183,9 +2524,13 @@ export namespace WebKit {
          */
         DOM_CACHE = 2048,
         /**
+         * File system storage. Since 2.56
+         */
+        FILE_SYSTEM = 4096,
+        /**
          * All types.
          */
-        ALL = 4095,
+        ALL = 8191,
     }
 
 
@@ -2201,6 +2546,7 @@ export namespace WebKit {
      * 
      * See <https://immersive-web.github.io/webxr/#xrreferencespace-interface>.
      * And, see <https://immersive-web.github.io/webxr-hand-input/> for hand tracking.
+     * And, see <https://immersive-web.github.io/plane-detection/> for plane detection.
      * @gir-type Flags
      * @since 2.52
      */
@@ -2237,6 +2583,592 @@ export namespace WebKit {
          * WebXR Layers feature.
          */
         LAYERS = 128,
+        /**
+         * plane detection feature. Since: 2.56
+         */
+        PLANE_DETECTION = 256,
+    }
+
+
+    namespace ApplicationManifest {
+        // Signal signatures
+        interface SignalSignatures extends GObject.Object.SignalSignatures {
+            "notify::description": (pspec: GObject.ParamSpec) => void;
+            "notify::display-mode": (pspec: GObject.ParamSpec) => void;
+            "notify::id": (pspec: GObject.ParamSpec) => void;
+            "notify::manifest-uri": (pspec: GObject.ParamSpec) => void;
+            "notify::name": (pspec: GObject.ParamSpec) => void;
+            "notify::scope": (pspec: GObject.ParamSpec) => void;
+            "notify::short-name": (pspec: GObject.ParamSpec) => void;
+            "notify::start-uri": (pspec: GObject.ParamSpec) => void;
+        }
+
+        // Constructor properties interface
+        interface ConstructorProps extends GObject.Object.ConstructorProps {
+            description: string | null;
+            display_mode: string | null;
+            displayMode: string | null;
+            id: string | null;
+            manifest_uri: string | null;
+            manifestUri: string | null;
+            name: string | null;
+            scope: string | null;
+            short_name: string | null;
+            shortName: string | null;
+            start_uri: string | null;
+            startUri: string | null;
+        }
+    }
+
+    /**
+     * Represents the application manifest associated with a web page.
+     * 
+     * An {@link ApplicationManifest} contains the processed manifest metadata for a
+     * page, including its name, launch URI, display mode, and icon descriptors.
+     * Icon data is not loaded as part of manifest processing.
+     * @gir-type Class
+     * @since 2.56
+     */
+    class ApplicationManifest extends GObject.Object {
+        static $gtype: GObject.GType<ApplicationManifest>;
+
+        // Properties
+        /**
+         * The application description declared in the manifest.
+         * @since 2.56
+         * @read-only
+         * @default null
+         */
+        get description(): string | null;
+
+        /**
+         * The requested display mode: "browser", "minimal-ui", "standalone", or
+         * "fullscreen".
+         * @since 2.56
+         * @read-only
+         * @default null
+         */
+        get display_mode(): string | null;
+
+        /**
+         * The requested display mode: "browser", "minimal-ui", "standalone", or
+         * "fullscreen".
+         * @since 2.56
+         * @read-only
+         * @default null
+         */
+        get displayMode(): string | null;
+
+        /**
+         * The resolved application identifier declared in the manifest.
+         * @since 2.56
+         * @read-only
+         * @default null
+         */
+        get id(): string | null;
+
+        /**
+         * The URI from which the manifest was loaded.
+         * @since 2.56
+         * @read-only
+         * @default null
+         */
+        get manifest_uri(): string | null;
+
+        /**
+         * The URI from which the manifest was loaded.
+         * @since 2.56
+         * @read-only
+         * @default null
+         */
+        get manifestUri(): string | null;
+
+        /**
+         * The application name declared in the manifest.
+         * @since 2.56
+         * @read-only
+         * @default null
+         */
+        get name(): string | null;
+
+        /**
+         * The resolved navigation scope of the application.
+         * @since 2.56
+         * @read-only
+         * @default null
+         */
+        get scope(): string | null;
+
+        /**
+         * The short application name declared in the manifest.
+         * @since 2.56
+         * @read-only
+         * @default null
+         */
+        get short_name(): string | null;
+
+        /**
+         * The short application name declared in the manifest.
+         * @since 2.56
+         * @read-only
+         * @default null
+         */
+        get shortName(): string | null;
+
+        /**
+         * The resolved start URI of the application.
+         * @since 2.56
+         * @read-only
+         * @default null
+         */
+        get start_uri(): string | null;
+
+        /**
+         * The resolved start URI of the application.
+         * @since 2.56
+         * @read-only
+         * @default null
+         */
+        get startUri(): string | null;
+
+        /**
+         * Compile-time signal type information.
+         *
+         * This instance property is generated only for TypeScript type checking.
+         * It is not defined at runtime and should not be accessed in JS code.
+         * @internal
+         */
+        $signals: ApplicationManifest.SignalSignatures;
+
+        // Constructors
+        constructor(properties?: Partial<ApplicationManifest.ConstructorProps>, ...args: any[]);
+
+        _init(...args: any[]): void;
+
+        // Signals
+        /** @signal */
+        connect<K extends keyof ApplicationManifest.SignalSignatures>(signal: K, callback: GObject.SignalCallback<this, ApplicationManifest.SignalSignatures[K]>): number;
+
+        /** @signal */
+        connect_after<K extends keyof ApplicationManifest.SignalSignatures>(signal: K, callback: GObject.SignalCallback<this, ApplicationManifest.SignalSignatures[K]>): number;
+
+        /** @signal */
+        emit<K extends keyof ApplicationManifest.SignalSignatures>(signal: K, ...args: GObject.GjsParameters<ApplicationManifest.SignalSignatures[K]>): void;
+
+        // Methods
+        /**
+         * Get the background color declared in `manifest`.
+         * @returns the background color, or `null` if     `manifest` does not define a valid background color.
+         * @since 2.56
+         */
+        get_background_color(): Gdk.RGBA | null;
+
+        /**
+         * Get the dark background color declared in `manifest`.
+         * @returns the dark background color, or `null` if     `manifest` does not define a valid dark background color.
+         * @since 2.56
+         */
+        get_background_color_dark(): Gdk.RGBA | null;
+
+        /**
+         * Get the application description.
+         * @returns the manifest description.
+         * @since 2.56
+         */
+        get_description(): string | null;
+
+        /**
+         * Get the requested display mode.
+         * @returns "browser", "minimal-ui", "standalone", or     "fullscreen".
+         * @since 2.56
+         */
+        get_display_mode(): string | null;
+
+        /**
+         * Get all the unprocessed values in `manifest`.
+         * 
+         * The returned {@link GLib.Variant} is an immutable dictionary with type `a{sv}`. JSON
+         * objects are represented by `a{sv}`, arrays by `av`, strings by `s`,
+         * booleans by `b`, numbers by `d` or `i`, and null by `mv`.
+         * A {@link GLib.VariantDict} can be initialized from the returned value for convenient
+         * lookups.
+         * @returns the full manifest as a {@link GLib.Variant} dictionary.
+         * @since 2.56
+         */
+        get_full_manifest(): GLib.Variant;
+
+        /**
+         * Get the icon descriptors declared in `manifest`.
+         * @returns a `null`-terminated array of {@link ApplicationManifestIcon}. The array     and its contents are owned by `manifest` and must not be modified or freed.
+         * @since 2.56
+         */
+        get_icons(): ApplicationManifestIcon[];
+
+        /**
+         * Get the resolved application identifier.
+         * @returns the application identifier.
+         * @since 2.56
+         */
+        get_id(): string | null;
+
+        /**
+         * Get the URI from which the manifest was loaded.
+         * @returns the manifest URI.
+         * @since 2.56
+         */
+        get_manifest_uri(): string | null;
+
+        /**
+         * Get the application name.
+         * @returns the manifest name.
+         * @since 2.56
+         */
+        get_name(): string | null;
+
+        /**
+         * Get the resolved navigation scope of the application.
+         * @returns the application scope.
+         * @since 2.56
+         */
+        get_scope(): string | null;
+
+        /**
+         * Get the short application name.
+         * @returns the manifest short name.
+         * @since 2.56
+         */
+        get_short_name(): string | null;
+
+        /**
+         * Get the shortcuts declared in `manifest`.
+         * @returns a `null`-terminated array of {@link ApplicationManifestShortcut}. The     array and its contents are owned by `manifest` and must not be modified or     freed.
+         * @since 2.56
+         */
+        get_shortcuts(): ApplicationManifestShortcut[];
+
+        /**
+         * Get the resolved start URI of the application.
+         * @returns the application start URI.
+         * @since 2.56
+         */
+        get_start_uri(): string | null;
+
+        /**
+         * Get the theme color declared in `manifest`.
+         * @returns the theme color, or `null` if `manifest`     does not define a valid theme color.
+         * @since 2.56
+         */
+        get_theme_color(): Gdk.RGBA | null;
+
+        /**
+         * Get the dark theme color declared in `manifest`.
+         * @returns the dark theme color, or `null` if     `manifest` does not define a valid dark theme color.
+         * @since 2.56
+         */
+        get_theme_color_dark(): Gdk.RGBA | null;
+    }
+
+
+    namespace ApplicationManifestIcon {
+        // Signal signatures
+        interface SignalSignatures extends GObject.Object.SignalSignatures {}
+
+        // Constructor properties interface
+        interface ConstructorProps extends GObject.Object.ConstructorProps, Gio.Icon.ConstructorProps, Gio.LoadableIcon.ConstructorProps {}
+    }
+
+    /**
+     * Represents an icon declared in an {@link ApplicationManifest}.
+     * 
+     * The icon URI and metadata are resolved according to the web application
+     * manifest specification. The icon implements {@link Gio.Icon} and
+     * {@link Gio.LoadableIcon}, so its resource is loaded on demand using the page
+     * network session.
+     * @gir-type Class
+     * @since 2.56
+     */
+    class ApplicationManifestIcon extends GObject.Object implements Gio.Icon, Gio.LoadableIcon {
+        static $gtype: GObject.GType<ApplicationManifestIcon>;
+
+        /**
+         * Compile-time signal type information.
+         *
+         * This instance property is generated only for TypeScript type checking.
+         * It is not defined at runtime and should not be accessed in JS code.
+         * @internal
+         */
+        $signals: ApplicationManifestIcon.SignalSignatures;
+
+        // Constructors
+        constructor(properties?: Partial<ApplicationManifestIcon.ConstructorProps>, ...args: any[]);
+
+        _init(...args: any[]): void;
+
+        // Signals
+        /** @signal */
+        connect<K extends keyof ApplicationManifestIcon.SignalSignatures>(signal: K, callback: GObject.SignalCallback<this, ApplicationManifestIcon.SignalSignatures[K]>): number;
+
+        /** @signal */
+        connect_after<K extends keyof ApplicationManifestIcon.SignalSignatures>(signal: K, callback: GObject.SignalCallback<this, ApplicationManifestIcon.SignalSignatures[K]>): number;
+
+        /** @signal */
+        emit<K extends keyof ApplicationManifestIcon.SignalSignatures>(signal: K, ...args: GObject.GjsParameters<ApplicationManifestIcon.SignalSignatures[K]>): void;
+
+        // Methods
+        /**
+         * Whether `icon` declares the "maskable" purpose.
+         * @returns `true` if `icon` is maskable.
+         * @since 2.56
+         */
+        get_is_maskable(): boolean;
+
+        /**
+         * Whether `icon` declares the "monochrome" purpose.
+         * @returns `true` if `icon` is monochrome.
+         * @since 2.56
+         */
+        get_is_monochrome(): boolean;
+
+        /**
+         * Get the MIME type declared for `icon`.
+         * @returns the icon MIME type.
+         * @since 2.56
+         */
+        get_mime_type(): string | null;
+
+        /**
+         * Get the size descriptors declared for `icon`.
+         * @returns a     `null`-terminated array of size descriptors. The array and its contents     are owned by `icon` and must not be modified or freed.
+         * @since 2.56
+         */
+        get_sizes(): string[];
+
+        /**
+         * Get the resolved URI of `icon`.
+         * @returns the icon URI.
+         * @since 2.56
+         */
+        get_uri(): string | null;
+
+        /**
+         * Checks if two icons are equal.
+         * @param icon2 pointer to the second {@link Gio.Icon}.
+         * @returns `true` if `icon1` is equal to `icon2`. `false` otherwise.
+         */
+        equal(icon2: Gio.Icon | null): boolean;
+
+        /**
+         * Gets a hash for an icon.
+         * @returns a `guint` containing a hash for the `icon`, suitable for   use in a {@link GLib.HashTable} or similar data structure.
+         */
+        hash(): number;
+
+        /**
+         * Serializes a {@link Gio.Icon} into a {@link GLib.Variant}. An equivalent {@link Gio.Icon} can be retrieved
+         * back by calling `g_icon_deserialize()` on the returned value.
+         * As serialization will avoid using raw icon data when possible, it only
+         * makes sense to transfer the {@link GLib.Variant} between processes on the same machine,
+         * (as opposed to over the network), and within the same file system namespace.
+         * @returns a {@link GLib.Variant}, or `null` when serialization fails. The {@link GLib.Variant} will not be floating.
+         * @since 2.38
+         */
+        serialize(): GLib.Variant | null;
+
+        /**
+         * Generates a textual representation of `icon` that can be used for
+         * serialization such as when passing `icon` to a different process or
+         * saving it to persistent storage. Use `g_icon_new_for_string()` to
+         * get `icon` back from the returned string.
+         * 
+         * The encoding of the returned string is proprietary to {@link Gio.Icon} except
+         * in the following two cases
+         * 
+         * - If `icon` is a {@link Gio.FileIcon}, the returned string is a native path
+         *   (such as `/path/to/my icon.png`) without escaping
+         *   if the {@link Gio.File} for `icon` is a native file.  If the file is not
+         *   native, the returned string is the result of `g_file_get_uri()`
+         *   (such as `sftp://path/to/my%20icon.png`).
+         * 
+         * - If `icon` is a {@link Gio.ThemedIcon} with exactly one name and no fallbacks,
+         *   the encoding is simply the name (such as `network-server`).
+         * @returns An allocated NUL-terminated UTF8 string or `null` if `icon` can't be serialized. Use `g_free()` to free.
+         * @since 2.20
+         */
+        to_string(): string | null;
+
+        /**
+         * Checks if two icons are equal.
+         * @param icon2 pointer to the second {@link Gio.Icon}.
+         * @virtual
+         */
+        vfunc_equal(icon2: Gio.Icon | null): boolean;
+
+        /**
+         * Gets a hash for an icon.
+         * @virtual
+         */
+        vfunc_hash(): number;
+
+        /**
+         * Serializes a {@link Gio.Icon} into a {@link GLib.Variant}. An equivalent {@link Gio.Icon} can be retrieved
+         * back by calling `g_icon_deserialize()` on the returned value.
+         * As serialization will avoid using raw icon data when possible, it only
+         * makes sense to transfer the {@link GLib.Variant} between processes on the same machine,
+         * (as opposed to over the network), and within the same file system namespace.
+         * @since 2.38
+         * @virtual
+         */
+        vfunc_serialize(): GLib.Variant | null;
+
+        /**
+         * Serializes the `icon` into string tokens.
+         * This is can be invoked when `g_icon_new_for_string()` is called.
+         * @since 2.20
+         * @virtual
+         */
+        vfunc_to_tokens(): [boolean, string[], number];
+
+        /**
+         * Loads a loadable icon. For the asynchronous version of this function,
+         * see `g_loadable_icon_load_async()`.
+         * @param size an integer.
+         * @param cancellable optional {@link Gio.Cancellable} object, `null` to ignore.
+         * @returns a {@link Gio.InputStream} to read the icon from.
+         * @throws GLib.Error
+         */
+        load(size: number, cancellable: Gio.Cancellable | null): [Gio.InputStream, string];
+
+        /**
+         * Loads an icon asynchronously. To finish this function, see
+         * `g_loadable_icon_load_finish()`. For the synchronous, blocking
+         * version of this function, see `g_loadable_icon_load()`.
+         * @param size an integer.
+         * @param cancellable optional {@link Gio.Cancellable} object, `null` to ignore.
+         */
+        load_async(size: number, cancellable: Gio.Cancellable | null): globalThis.Promise<[Gio.InputStream, string]>;
+
+        /**
+         * Loads an icon asynchronously. To finish this function, see
+         * `g_loadable_icon_load_finish()`. For the synchronous, blocking
+         * version of this function, see `g_loadable_icon_load()`.
+         * @param size an integer.
+         * @param cancellable optional {@link Gio.Cancellable} object, `null` to ignore.
+         * @param callback a {@link Gio.AsyncReadyCallback}   to call when the request is satisfied
+         */
+        load_async(size: number, cancellable: Gio.Cancellable | null, callback: Gio.AsyncReadyCallback<this> | null): void;
+
+        /**
+         * Loads an icon asynchronously. To finish this function, see
+         * `g_loadable_icon_load_finish()`. For the synchronous, blocking
+         * version of this function, see `g_loadable_icon_load()`.
+         * @param size an integer.
+         * @param cancellable optional {@link Gio.Cancellable} object, `null` to ignore.
+         * @param callback a {@link Gio.AsyncReadyCallback}   to call when the request is satisfied
+         */
+        load_async(size: number, cancellable: Gio.Cancellable | null, callback?: Gio.AsyncReadyCallback<this> | null): globalThis.Promise<[Gio.InputStream, string]> | void;
+
+        /**
+         * Finishes an asynchronous icon load started in `g_loadable_icon_load_async()`.
+         * @param res a {@link Gio.AsyncResult}.
+         * @returns a {@link Gio.InputStream} to read the icon from.
+         * @throws GLib.Error
+         */
+        load_finish(res: Gio.AsyncResult): [Gio.InputStream, string];
+
+        /**
+         * Loads a loadable icon. For the asynchronous version of this function,
+         * see `g_loadable_icon_load_async()`.
+         * @param size an integer.
+         * @param cancellable optional {@link Gio.Cancellable} object, `null` to ignore.
+         * @virtual
+         */
+        vfunc_load(size: number, cancellable: Gio.Cancellable | null): [Gio.InputStream, string];
+
+        /**
+         * Loads an icon asynchronously. To finish this function, see
+         * `g_loadable_icon_load_finish()`. For the synchronous, blocking
+         * version of this function, see `g_loadable_icon_load()`.
+         * @param size an integer.
+         * @param cancellable optional {@link Gio.Cancellable} object, `null` to ignore.
+         * @param callback a {@link Gio.AsyncReadyCallback}   to call when the request is satisfied
+         * @virtual
+         */
+        vfunc_load_async(size: number, cancellable: Gio.Cancellable | null, callback: Gio.AsyncReadyCallback<this> | null): void;
+
+        /**
+         * Finishes an asynchronous icon load started in `g_loadable_icon_load_async()`.
+         * @param res a {@link Gio.AsyncResult}.
+         * @virtual
+         */
+        vfunc_load_finish(res: Gio.AsyncResult): [Gio.InputStream, string];
+    }
+
+
+    namespace ApplicationManifestShortcut {
+        // Signal signatures
+        interface SignalSignatures extends GObject.Object.SignalSignatures {}
+
+        // Constructor properties interface
+        interface ConstructorProps extends GObject.Object.ConstructorProps {}
+    }
+
+    /**
+     * Represents a shortcut declared in an {@link ApplicationManifest}.
+     * 
+     * A shortcut contains a name, a resolved URI, and optional icon descriptors.
+     * Shortcut icon data is loaded on demand in the same way as other
+     * {@link ApplicationManifestIcon} resources.
+     * @gir-type Class
+     * @since 2.56
+     */
+    class ApplicationManifestShortcut extends GObject.Object {
+        static $gtype: GObject.GType<ApplicationManifestShortcut>;
+
+        /**
+         * Compile-time signal type information.
+         *
+         * This instance property is generated only for TypeScript type checking.
+         * It is not defined at runtime and should not be accessed in JS code.
+         * @internal
+         */
+        $signals: ApplicationManifestShortcut.SignalSignatures;
+
+        // Constructors
+        constructor(properties?: Partial<ApplicationManifestShortcut.ConstructorProps>, ...args: any[]);
+
+        _init(...args: any[]): void;
+
+        // Signals
+        /** @signal */
+        connect<K extends keyof ApplicationManifestShortcut.SignalSignatures>(signal: K, callback: GObject.SignalCallback<this, ApplicationManifestShortcut.SignalSignatures[K]>): number;
+
+        /** @signal */
+        connect_after<K extends keyof ApplicationManifestShortcut.SignalSignatures>(signal: K, callback: GObject.SignalCallback<this, ApplicationManifestShortcut.SignalSignatures[K]>): number;
+
+        /** @signal */
+        emit<K extends keyof ApplicationManifestShortcut.SignalSignatures>(signal: K, ...args: GObject.GjsParameters<ApplicationManifestShortcut.SignalSignatures[K]>): void;
+
+        // Methods
+        /**
+         * Get the icon descriptors declared for `shortcut`.
+         * @returns a `null`-terminated array of {@link ApplicationManifestIcon}. The array     and its contents are owned by `shortcut` and must not be modified or     freed.
+         * @since 2.56
+         */
+        get_icons(): ApplicationManifestIcon[];
+
+        /**
+         * Get the name of `shortcut`.
+         * @returns the shortcut name.
+         * @since 2.56
+         */
+        get_name(): string | null;
+
+        /**
+         * Get the resolved URI of `shortcut`.
+         * @returns the shortcut URI.
+         * @since 2.56
+         */
+        get_uri(): string | null;
     }
 
 
@@ -2855,8 +3787,8 @@ export namespace WebKit {
         interface SignalSignatures extends GObject.Object.SignalSignatures {
             /**
              * Emitted when the `request` finishes. This signal can be emitted because the
-             * user completed the `request` calling `webkit_color_chooser_request_finish()`,
-             * or cancelled it with `webkit_color_chooser_request_cancel()` or because the
+             * user completed the `request` calling {@link ColorChooserRequest.finish},
+             * or cancelled it with {@link ColorChooserRequest.cancel} or because the
              * color input element is removed from the DOM.
              * @signal
              * @since 2.8
@@ -2864,11 +3796,14 @@ export namespace WebKit {
              */
             finished: () => void;
             "notify::rgba": (pspec: GObject.ParamSpec) => void;
+            "notify::supports-alpha": (pspec: GObject.ParamSpec) => void;
         }
 
         // Constructor properties interface
         interface ConstructorProps extends GObject.Object.ConstructorProps {
             rgba: Gdk.RGBA;
+            supports_alpha: boolean;
+            supportsAlpha: boolean;
         }
     }
 
@@ -2877,13 +3812,14 @@ export namespace WebKit {
      * 
      * Whenever the user interacts with an <input type='color' />
      * HTML element, WebKit will need to show a dialog to choose a color. For that
-     * to happen in a general way, instead of just opening a {@link Gtk.ColorChooser}
-     * (which might not be desirable for applications that prefer to use their
-     * own color chooser dialog), WebKit will fire the
-     * {@link WebKit.WebView.SignalSignatures.run_color_chooser | WebKit.WebView::run-color-chooser} signal with a {@link WebKit.ColorChooserRequest}
-     * object, which will allow the client application to specify the color to be
-     * selected, to inspect the details of the request (e.g. to get initial color)
-     * and to cancel the request, in case nothing was selected.
+     * to happen in a general way, instead of just opening a
+     * {@link Gtk.ColorChooser} (which might not be desirable for applications that
+     * prefer to use their own color chooser dialog), WebKit will fire the
+     * `WebKit.WebView::run-color-chooser` signal with a
+     * {@link ColorChooserRequest} object, which will allow the client application
+     * to specify the color to be selected, to inspect the details of the request
+     * (e.g. to get initial color) and to cancel the request, in case nothing was
+     * selected.
      * 
      * In case the client application does not wish to handle this signal,
      * WebKit will provide a default handler which will asynchronously run
@@ -2895,11 +3831,27 @@ export namespace WebKit {
 
         // Properties
         /**
-         * The {@link Gdk.RGBA} color of the request
+         * The {@link Gdk.RGBA} color of the request.
          * @since 2.8
          */
         get rgba(): Gdk.RGBA;
         set rgba(val: Gdk.RGBA);
+
+        /**
+         * Whether the color input element accepts colors with an alpha channel.
+         * @since 2.56
+         * @read-only
+         * @default false
+         */
+        get supports_alpha(): boolean;
+
+        /**
+         * Whether the color input element accepts colors with an alpha channel.
+         * @since 2.56
+         * @read-only
+         * @default false
+         */
+        get supportsAlpha(): boolean;
 
         /**
          * Compile-time signal type information.
@@ -2929,22 +3881,18 @@ export namespace WebKit {
         /**
          * Cancels `request` and the input element changes to use the initial color.
          * 
-         * Cancels `request` and the input element changes to use the initial color
-         * it has before the request started.
-         * The signal {@link WebKit.ColorChooserRequest.SignalSignatures.finished | WebKit.ColorChooserRequest::finished}
-         * is emitted to notify that the request has finished.
+         * The initial color is the one the input element had before the request
+         * started. The `WebKit.ColorChooserRequest::finished` signal is emitted to
+         * notify that the request has finished.
          * @since 2.8
          */
         cancel(): void;
 
         /**
-         * Finishes `request` and the input element keeps the current value of
-         * {@link WebKit.ColorChooserRequest.rgba}.
+         * Finishes `request` and the input element keeps the currently selected color.
          * 
-         * Finishes `request` and the input element keeps the current value of
-         * {@link WebKit.ColorChooserRequest.rgba}.
-         * The signal {@link WebKit.ColorChooserRequest.SignalSignatures.finished | WebKit.ColorChooserRequest::finished}
-         * is emitted to notify that the request has finished.
+         * The `WebKit.ColorChooserRequest::finished` signal is emitted to notify that
+         * the request has finished.
          * @since 2.8
          */
         finish(): void;
@@ -2956,14 +3904,25 @@ export namespace WebKit {
         get_element_rectangle(): Gdk.Rectangle;
 
         /**
-         * Gets the current {@link Gdk.RGBA} color of `request`
+         * Gets the current {@link Gdk.RGBA} color of `request`.
          * @since 2.8
          */
         get_rgba(): Gdk.RGBA;
 
         /**
-         * Sets the current {@link Gdk.RGBA} color of `request`
-         * @param rgba a pointer {@link Gdk.RGBA}
+         * Gets whether the color input element accepts colors with an alpha channel.
+         * 
+         * This is `true` when the input element has the `alpha` attribute. When it is
+         * `false`, the alpha component of the selected color is ignored and the element
+         * always uses an opaque color.
+         * @returns `true` if the element accepts an alpha channel, or `false` otherwise
+         * @since 2.56
+         */
+        get_supports_alpha(): boolean;
+
+        /**
+         * Sets the current {@link Gdk.RGBA} color of `request`.
+         * @param rgba a pointer to a {@link Gdk.RGBA}
          * @since 2.8
          */
         set_rgba(rgba: Gdk.RGBA): void;
@@ -5593,12 +6552,15 @@ export namespace WebKit {
              * @run-last
              */
             "preedit-started": () => void;
+            "notify::enter-key-hint": (pspec: GObject.ParamSpec) => void;
             "notify::input-hints": (pspec: GObject.ParamSpec) => void;
             "notify::input-purpose": (pspec: GObject.ParamSpec) => void;
         }
 
         // Constructor properties interface
         interface ConstructorProps extends GObject.Object.ConstructorProps {
+            enter_key_hint: InputEnterKeyHint;
+            enterKeyHint: InputEnterKeyHint;
             input_hints: InputHints;
             inputHints: InputHints;
             input_purpose: InputPurpose;
@@ -5624,6 +6586,22 @@ export namespace WebKit {
         static $gtype: GObject.GType<InputMethodContext>;
 
         // Properties
+        /**
+         * The {@link WebKit.InputEnterKeyHint} of the input associated with this context.
+         * @since 2.56
+         * @default WebKit.InputEnterKeyHint.UNSPECIFIED
+         */
+        get enter_key_hint(): InputEnterKeyHint;
+        set enter_key_hint(val: InputEnterKeyHint);
+
+        /**
+         * The {@link WebKit.InputEnterKeyHint} of the input associated with this context.
+         * @since 2.56
+         * @default WebKit.InputEnterKeyHint.UNSPECIFIED
+         */
+        get enterKeyHint(): InputEnterKeyHint;
+        set enterKeyHint(val: InputEnterKeyHint);
+
         /**
          * The {@link WebKit.InputHints} of the input associated with this context.
          * @since 2.28
@@ -5798,6 +6776,13 @@ export namespace WebKit {
         filter_key_event(key_event: Gdk.Event): boolean;
 
         /**
+         * Get the value of the {@link WebKit.InputMethodContext.enter_key_hint} property.
+         * @returns the {@link WebKit.InputEnterKeyHint} of the input associated with `context`
+         * @since 2.56
+         */
+        get_enter_key_hint(): InputEnterKeyHint;
+
+        /**
          * Get the value of the {@link WebKit.InputMethodContext.input_hints} property.
          * @returns the {@link WebKit.InputHints} of the input associated with `context`
          * @since 2.28
@@ -5868,6 +6853,13 @@ export namespace WebKit {
          * @since 2.28
          */
         set_enable_preedit(enabled: boolean): void;
+
+        /**
+         * Set the value of the {@link WebKit.InputMethodContext.enter_key_hint} property.
+         * @param hint a {@link WebKit.InputEnterKeyHint}
+         * @since 2.56
+         */
+        set_enter_key_hint(hint: InputEnterKeyHint): void;
 
         /**
          * Set the value of the {@link WebKit.InputMethodContext.input_hints} property.
@@ -7335,6 +8327,7 @@ export namespace WebKit {
             "notify::print-backgrounds": (pspec: GObject.ParamSpec) => void;
             "notify::sans-serif-font-family": (pspec: GObject.ParamSpec) => void;
             "notify::serif-font-family": (pspec: GObject.ParamSpec) => void;
+            "notify::show-on-screen-keyboard-on-view-focus": (pspec: GObject.ParamSpec) => void;
             "notify::user-agent": (pspec: GObject.ParamSpec) => void;
             "notify::webrtc-udp-ports-range": (pspec: GObject.ParamSpec) => void;
             "notify::zoom-text-only": (pspec: GObject.ParamSpec) => void;
@@ -7452,6 +8445,8 @@ export namespace WebKit {
             sansSerifFontFamily: string;
             serif_font_family: string;
             serifFontFamily: string;
+            show_on_screen_keyboard_on_view_focus: boolean;
+            showOnScreenKeyboardOnViewFocus: boolean;
             user_agent: string;
             userAgent: string;
             webrtc_udp_ports_range: string;
@@ -8529,11 +9524,37 @@ export namespace WebKit {
         set serifFontFamily(val: string);
 
         /**
+         * Whether to show the on-screen keyboard again when the view gets the focus back, for example after
+         * switching back from another tab, and a text field still has the focus.
+         * 
+         * When this setting is disabled, the input method gets the focus again, but the on-screen keyboard is
+         * inhibited until the user taps or clicks the field. When it is enabled, the on-screen keyboard is
+         * shown again, even if a script focused the field.
+         * @since 2.56
+         * @default false
+         */
+        get show_on_screen_keyboard_on_view_focus(): boolean;
+        set show_on_screen_keyboard_on_view_focus(val: boolean);
+
+        /**
+         * Whether to show the on-screen keyboard again when the view gets the focus back, for example after
+         * switching back from another tab, and a text field still has the focus.
+         * 
+         * When this setting is disabled, the input method gets the focus again, but the on-screen keyboard is
+         * inhibited until the user taps or clicks the field. When it is enabled, the on-screen keyboard is
+         * shown again, even if a script focused the field.
+         * @since 2.56
+         * @default false
+         */
+        get showOnScreenKeyboardOnViewFocus(): boolean;
+        set showOnScreenKeyboardOnViewFocus(val: boolean);
+
+        /**
          * The user-agent string used by WebKit. Unusual user-agent strings may cause web
          * content to render incorrectly or fail to run, as many web pages are written to
          * parse the user-agent strings of only the most popular browsers. Therefore, it's
          * typically better to not completely override the standard user-agent, but to use
-         * `webkit_settings_set_user_agent_with_application_details()` instead.
+         * {@link WebKit.UserAgent} and `webkit_settings_set_user_agent()` instead.
          * 
          * If this property is set to the empty string or `null`, it will revert to the standard
          * user-agent.
@@ -8547,7 +9568,7 @@ export namespace WebKit {
          * content to render incorrectly or fail to run, as many web pages are written to
          * parse the user-agent strings of only the most popular browsers. Therefore, it's
          * typically better to not completely override the standard user-agent, but to use
-         * `webkit_settings_set_user_agent_with_application_details()` instead.
+         * {@link WebKit.UserAgent} and `webkit_settings_set_user_agent()` instead.
          * 
          * If this property is set to the empty string or `null`, it will revert to the standard
          * user-agent.
@@ -9070,6 +10091,13 @@ export namespace WebKit {
         get_serif_font_family(): string;
 
         /**
+         * Get the {@link Settings.show_on_screen_keyboard_on_view_focus} property.
+         * @returns `true` if the on-screen keyboard is shown again when the view gets the focus back, or `false` otherwise.
+         * @since 2.56
+         */
+        get_show_on_screen_keyboard_on_view_focus(): boolean;
+
+        /**
          * Get the {@link WebKit.Settings.user_agent} property.
          * @returns The current value of the user-agent property.
          */
@@ -9457,6 +10485,13 @@ export namespace WebKit {
         set_serif_font_family(serif_font_family: string): void;
 
         /**
+         * Set the {@link Settings.show_on_screen_keyboard_on_view_focus} property.
+         * @param enabled Value to be set
+         * @since 2.56
+         */
+        set_show_on_screen_keyboard_on_view_focus(enabled: boolean): void;
+
+        /**
          * Set the {@link WebKit.Settings.user_agent} property.
          * @param user_agent The new custom user agent string or `null` to use the default user agent
          */
@@ -9470,6 +10505,7 @@ export namespace WebKit {
          * is ignored. If only the name is given, the default engine version is used with the given application name.
          * @param application_name The application name used for the user agent or `null` to use the default user agent.
          * @param application_version The application version for the user agent or `null` to use the default version.
+         * @deprecated since 2.56: Use `webkit_user_agent_to_string()` and `webkit_settings_set_user_agent()` instead.
          */
         set_user_agent_with_application_details(application_name: string | null, application_version: string | null): void;
 
@@ -11023,8 +12059,6 @@ export namespace WebKit {
          * Paths under `/sys`, `/proc`, and `/dev` are invalid. Attempting to
          * add all of `/` is not valid. Since 2.40, adding the user's entire
          * home directory or /home is also not valid.
-         * 
-         * See also `webkit_web_context_set_sandbox_enabled()`
          * @param path an absolute path to mount in the sandbox
          * @param read_only if `true` the path will be read-only
          * @since 2.26
@@ -11992,6 +13026,372 @@ export namespace WebKit {
     }
 
 
+    namespace WebExtensionContext {
+        // Signal signatures
+        interface SignalSignatures extends GObject.Object.SignalSignatures {
+            "notify::base-uri": (pspec: GObject.ParamSpec) => void;
+            "notify::has-injected-content": (pspec: GObject.ParamSpec) => void;
+            "notify::options-page-uri": (pspec: GObject.ParamSpec) => void;
+            "notify::override-new-tab-page-uri": (pspec: GObject.ParamSpec) => void;
+            "notify::web-extension": (pspec: GObject.ParamSpec) => void;
+        }
+
+        // Constructor properties interface
+        interface ConstructorProps extends GObject.Object.ConstructorProps, Gio.Initable.ConstructorProps {
+            base_uri: string;
+            baseUri: string;
+            has_injected_content: boolean;
+            hasInjectedContent: boolean;
+            options_page_uri: string | null;
+            optionsPageUri: string | null;
+            override_new_tab_page_uri: string | null;
+            overrideNewTabPageUri: string | null;
+            web_extension: WebExtension | null;
+            webExtension: WebExtension | null;
+        }
+    }
+
+    /**
+     * Represents the runtime environment for a [WebExtension](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions).
+     * 
+     * A {@link WebExtensionContext} object provides methods for managing the extension's permissions, allowing it to inject content,
+     * run background logic, show popovers, and display other web-based UI to the user.
+     * @gir-type Class
+     * @since 2.56
+     */
+    class WebExtensionContext extends GObject.Object implements Gio.Initable {
+        static $gtype: GObject.GType<WebExtensionContext>;
+
+        // Properties
+        /**
+         * The base URI of this context.
+         * See {@link WebExtensionContext.get_base_uri} for more details.
+         * @since 2.56
+         * @default null
+         */
+        get base_uri(): string;
+        set base_uri(val: string);
+
+        /**
+         * The base URI of this context.
+         * See {@link WebExtensionContext.get_base_uri} for more details.
+         * @since 2.56
+         * @default null
+         */
+        get baseUri(): string;
+        set baseUri(val: string);
+
+        /**
+         * Whether the extension has script or stylesheet content that can be injected into webpages.
+         * See {@link WebExtensionContext.get_has_injected_content} for more details.
+         * @since 2.56
+         * @read-only
+         * @default false
+         */
+        get has_injected_content(): boolean;
+
+        /**
+         * Whether the extension has script or stylesheet content that can be injected into webpages.
+         * See {@link WebExtensionContext.get_has_injected_content} for more details.
+         * @since 2.56
+         * @read-only
+         * @default false
+         */
+        get hasInjectedContent(): boolean;
+
+        /**
+         * The URI of the extension's options page.
+         * See {@link WebExtensionContext.get_options_page_uri} for more details.
+         * @since 2.56
+         * @read-only
+         * @default null
+         */
+        get options_page_uri(): string | null;
+
+        /**
+         * The URI of the extension's options page.
+         * See {@link WebExtensionContext.get_options_page_uri} for more details.
+         * @since 2.56
+         * @read-only
+         * @default null
+         */
+        get optionsPageUri(): string | null;
+
+        /**
+         * The URI to use as an alternative to the default new tab page.
+         * See {@link WebExtensionContext.get_override_new_tab_page_uri} for more details.
+         * @since 2.56
+         * @read-only
+         * @default null
+         */
+        get override_new_tab_page_uri(): string | null;
+
+        /**
+         * The URI to use as an alternative to the default new tab page.
+         * See {@link WebExtensionContext.get_override_new_tab_page_uri} for more details.
+         * @since 2.56
+         * @read-only
+         * @default null
+         */
+        get overrideNewTabPageUri(): string | null;
+
+        /**
+         * The {@link WebExtension} this context represents.
+         * See {@link WebExtensionContext.get_web_extension} for more details.
+         * @since 2.56
+         * @construct-only
+         */
+        get web_extension(): WebExtension | null;
+
+        /**
+         * The {@link WebExtension} this context represents.
+         * See {@link WebExtensionContext.get_web_extension} for more details.
+         * @since 2.56
+         * @construct-only
+         */
+        get webExtension(): WebExtension | null;
+
+        /**
+         * Compile-time signal type information.
+         *
+         * This instance property is generated only for TypeScript type checking.
+         * It is not defined at runtime and should not be accessed in JS code.
+         * @internal
+         */
+        $signals: WebExtensionContext.SignalSignatures;
+
+        // Constructors
+        constructor(properties?: Partial<WebExtensionContext.ConstructorProps>, ...args: any[]);
+
+        _init(...args: any[]): void;
+
+        static new_for_extension(extension: WebExtension): WebExtensionContext;
+
+        // Signals
+        /** @signal */
+        connect<K extends keyof WebExtensionContext.SignalSignatures>(signal: K, callback: GObject.SignalCallback<this, WebExtensionContext.SignalSignatures[K]>): number;
+
+        /** @signal */
+        connect_after<K extends keyof WebExtensionContext.SignalSignatures>(signal: K, callback: GObject.SignalCallback<this, WebExtensionContext.SignalSignatures[K]>): number;
+
+        /** @signal */
+        emit<K extends keyof WebExtensionContext.SignalSignatures>(signal: K, ...args: GObject.GjsParameters<WebExtensionContext.SignalSignatures[K]>): void;
+
+        // Methods
+        /**
+         * Get the base URI this context uses for loading extension resources or injecting content into webpages.
+         * The default value is a unique URI using the `webkit-extension` scheme.
+         * @returns the base URI
+         * @since 2.56
+         */
+        get_base_uri(): string;
+
+        /**
+         * Get whether the extension has script or stylesheet content that can be injected into webpages.
+         * 
+         * If this property is `true`, the extension has content that can be injected by matching against the extension's requested match patterns.
+         * @returns `true` if the extension contains content that can be injected into webpages.
+         * @since 2.56
+         */
+        get_has_injected_content(): boolean;
+
+        /**
+         * Get the URI of the extension's options page, if the extension has one.
+         * 
+         * Provides the URI for the dedicated options page, if provided by the extension; otherwise `null` if no page is defined.
+         * The app should provide access to this page through a user interface element. Navigation to the options page is only
+         * possible after this extension has been loaded.
+         * @returns the URI of the extension's options page, or `null` if the extension does not have one.
+         * @since 2.56
+         */
+        get_options_page_uri(): string | null;
+
+        /**
+         * Get the URI to use as an alternative to the default new tab page, if the extension has one.
+         * 
+         * Provides the URI for a new tab page, if provided by the extension; otherwise `null` if no page is defined.
+         * The app should prompt the user for permission to use the extension's new tab page as the default.
+         * Navigation to the override new tab page is only possible after this extension has been loaded.
+         * @returns the URI to use as an alternative to the default new tab page, or `null` if the extension does not have one.
+         * @since 2.56
+         */
+        get_override_new_tab_page_uri(): string | null;
+
+        /**
+         * Get the {@link WebExtension} this context represents.
+         * @returns a {@link WebExtension}, or `null` if no web extension is available.
+         * @since 2.56
+         */
+        get_web_extension(): WebExtension | null;
+
+        /**
+         * Checks if the extension has script or stylesheet content that can be injected into the specified URL.
+         * 
+         * The extension context will still need to be loaded and have granted website permissions for its content to actually be injected.
+         * @param uri The webpage URI to check
+         * @returns `true` if the extension has content that can be injected by matching the URL against the extension's requested match patterns.
+         * @since 2.56
+         */
+        has_injected_content_for_uri(uri: string): boolean;
+
+        /**
+         * Asynchronously loads the background content if needed for the extension.
+         * 
+         * This method forces the loading of the background content for the extension that will otherwise be loaded on-demand during specific events.
+         * It is useful when the app requires the background content to be loaded for other reasons.
+         * 
+         * When the operation is finished, or if the background content is already loaded, `callback` will be called.
+         * 
+         * You can then call {@link WebExtensionContext.load_background_content_finish} to get the result of the operation.
+         * @param cancellable a {@link Gio.Cancellable} or `null` to ignore
+         * @since 2.56
+         */
+        load_background_content(cancellable: Gio.Cancellable | null): globalThis.Promise<boolean>;
+
+        /**
+         * Asynchronously loads the background content if needed for the extension.
+         * 
+         * This method forces the loading of the background content for the extension that will otherwise be loaded on-demand during specific events.
+         * It is useful when the app requires the background content to be loaded for other reasons.
+         * 
+         * When the operation is finished, or if the background content is already loaded, `callback` will be called.
+         * 
+         * You can then call {@link WebExtensionContext.load_background_content_finish} to get the result of the operation.
+         * @param cancellable a {@link Gio.Cancellable} or `null` to ignore
+         * @param callback a {@link Gio.AsyncReadyCallback} to call when the request is satisfied
+         * @since 2.56
+         */
+        load_background_content(cancellable: Gio.Cancellable | null, callback: Gio.AsyncReadyCallback<this> | null): void;
+
+        /**
+         * Asynchronously loads the background content if needed for the extension.
+         * 
+         * This method forces the loading of the background content for the extension that will otherwise be loaded on-demand during specific events.
+         * It is useful when the app requires the background content to be loaded for other reasons.
+         * 
+         * When the operation is finished, or if the background content is already loaded, `callback` will be called.
+         * 
+         * You can then call {@link WebExtensionContext.load_background_content_finish} to get the result of the operation.
+         * @param cancellable a {@link Gio.Cancellable} or `null` to ignore
+         * @param callback a {@link Gio.AsyncReadyCallback} to call when the request is satisfied
+         * @since 2.56
+         */
+        load_background_content(cancellable: Gio.Cancellable | null, callback?: Gio.AsyncReadyCallback<this> | null): globalThis.Promise<boolean> | void;
+
+        /**
+         * Finish an asynchronous operation started with {@link WebExtensionContext.load_background_content}.
+         * 
+         * An error will occur if the extension does not have any background content to load or loading fails.
+         * @param result a {@link Gio.AsyncResult}
+         * @returns `true` if the background content was loaded or `false` in case of error.
+         * @since 2.56
+         * @throws GLib.Error
+         */
+        load_background_content_finish(result: Gio.AsyncResult): boolean;
+
+        /**
+         * Sets the base URI this context uses for loading extension resources or injecting content into webpages.
+         * 
+         * The base URI can be set to any URI, but only the scheme and host will be used. The scheme cannot be a scheme that is
+         * already supported by {@link WebView} (e.g. http, https, etc.) Setting is only allowed when the context is not loaded.
+         * @param base_uri The base URI to use for this context.
+         * @since 2.56
+         */
+        set_base_uri(base_uri: string): void;
+
+        /**
+         * Initializes the object implementing the interface.
+         * 
+         * This method is intended for language bindings. If writing in C,
+         * `g_initable_new()` should typically be used instead.
+         * 
+         * The object must be initialized before any real use after initial
+         * construction, either with this function or `g_async_initable_init_async()`.
+         * 
+         * Implementations may also support cancellation. If `cancellable` is not `null`,
+         * then initialization can be cancelled by triggering the cancellable object
+         * from another thread. If the operation was cancelled, the error
+         * {@link Gio.IOErrorEnum.CANCELLED} will be returned. If `cancellable` is not `null` and
+         * the object doesn't support cancellable initialization the error
+         * {@link Gio.IOErrorEnum.NOT_SUPPORTED} will be returned.
+         * 
+         * If the object is not initialized, or initialization returns with an
+         * error, then all operations on the object except `g_object_ref()` and
+         * `g_object_unref()` are considered to be invalid, and have undefined
+         * behaviour. See the [description][iface@Gio.Initable#description] for more details.
+         * 
+         * Callers should not assume that a class which implements {@link Gio.Initable} can be
+         * initialized multiple times, unless the class explicitly documents itself as
+         * supporting this. Generally, a class’ implementation of `init()` can assume
+         * (and assert) that it will only be called once. Previously, this documentation
+         * recommended all {@link Gio.Initable} implementations should be idempotent; that
+         * recommendation was relaxed in GLib 2.54.
+         * 
+         * If a class explicitly supports being initialized multiple times, it is
+         * recommended that the method is idempotent: multiple calls with the same
+         * arguments should return the same results. Only the first call initializes
+         * the object; further calls return the result of the first call.
+         * 
+         * One reason why a class might need to support idempotent initialization is if
+         * it is designed to be used via the singleton pattern, with a
+         * {@link GObject.ObjectClass}.constructor that sometimes returns an existing instance.
+         * In this pattern, a caller would expect to be able to call `g_initable_init()`
+         * on the result of `g_object_new()`, regardless of whether it is in fact a new
+         * instance.
+         * @param cancellable optional {@link Gio.Cancellable} object, `null` to ignore.
+         * @returns `true` if successful. If an error has occurred, this function will     return `false` and set `error` appropriately if present.
+         * @since 2.22
+         * @throws GLib.Error
+         */
+        init(cancellable: Gio.Cancellable | null): boolean;
+
+        /**
+         * Initializes the object implementing the interface.
+         * 
+         * This method is intended for language bindings. If writing in C,
+         * `g_initable_new()` should typically be used instead.
+         * 
+         * The object must be initialized before any real use after initial
+         * construction, either with this function or `g_async_initable_init_async()`.
+         * 
+         * Implementations may also support cancellation. If `cancellable` is not `null`,
+         * then initialization can be cancelled by triggering the cancellable object
+         * from another thread. If the operation was cancelled, the error
+         * {@link Gio.IOErrorEnum.CANCELLED} will be returned. If `cancellable` is not `null` and
+         * the object doesn't support cancellable initialization the error
+         * {@link Gio.IOErrorEnum.NOT_SUPPORTED} will be returned.
+         * 
+         * If the object is not initialized, or initialization returns with an
+         * error, then all operations on the object except `g_object_ref()` and
+         * `g_object_unref()` are considered to be invalid, and have undefined
+         * behaviour. See the [description][iface@Gio.Initable#description] for more details.
+         * 
+         * Callers should not assume that a class which implements {@link Gio.Initable} can be
+         * initialized multiple times, unless the class explicitly documents itself as
+         * supporting this. Generally, a class’ implementation of `init()` can assume
+         * (and assert) that it will only be called once. Previously, this documentation
+         * recommended all {@link Gio.Initable} implementations should be idempotent; that
+         * recommendation was relaxed in GLib 2.54.
+         * 
+         * If a class explicitly supports being initialized multiple times, it is
+         * recommended that the method is idempotent: multiple calls with the same
+         * arguments should return the same results. Only the first call initializes
+         * the object; further calls return the result of the first call.
+         * 
+         * One reason why a class might need to support idempotent initialization is if
+         * it is designed to be used via the singleton pattern, with a
+         * {@link GObject.ObjectClass}.constructor that sometimes returns an existing instance.
+         * In this pattern, a caller would expect to be able to call `g_initable_init()`
+         * on the result of `g_object_new()`, regardless of whether it is in fact a new
+         * instance.
+         * @param cancellable optional {@link Gio.Cancellable} object, `null` to ignore.
+         * @since 2.22
+         * @virtual
+         */
+        vfunc_init(cancellable: Gio.Cancellable | null): boolean;
+    }
+
+
     namespace WebInspector {
         // Signal signatures
         interface SignalSignatures extends GObject.Object.SignalSignatures {
@@ -12804,14 +14204,14 @@ export namespace WebKit {
              * a dialog to select a color. To let the application know the details of
              * the color chooser, as well as to allow the client application to either
              * cancel the request or perform an actual color selection, the signal will
-             * pass an instance of the {@link WebKit.ColorChooserRequest} in the `request`
+             * pass an instance of the {@link ColorChooserRequest} in the `request`
              * argument.
              * 
              * It is possible to handle this request asynchronously by increasing the
              * reference count of the request.
              * 
              * The default signal handler will asynchronously run a regular
-             * {@link Gtk.ColorChooser} for the user to interact with.
+             * {@link Gtk.ColorChooserDialog} for the user to interact with.
              * @signal
              * @since 2.8
              * @run-last
@@ -12927,6 +14327,7 @@ export namespace WebKit {
             "notify::editable": (pspec: GObject.ParamSpec) => void;
             "notify::estimated-load-progress": (pspec: GObject.ParamSpec) => void;
             "notify::favicon": (pspec: GObject.ParamSpec) => void;
+            "notify::has-protected-media": (pspec: GObject.ParamSpec) => void;
             "notify::is-controlled-by-automation": (pspec: GObject.ParamSpec) => void;
             "notify::is-immersive-mode-enabled": (pspec: GObject.ParamSpec) => void;
             "notify::is-loading": (pspec: GObject.ParamSpec) => void;
@@ -12999,6 +14400,8 @@ export namespace WebKit {
             estimated_load_progress: number;
             estimatedLoadProgress: number;
             favicon: Gdk.Texture;
+            has_protected_media: boolean;
+            hasProtectedMedia: boolean;
             is_controlled_by_automation: boolean;
             isControlledByAutomation: boolean;
             is_immersive_mode_enabled: boolean;
@@ -13229,6 +14632,32 @@ export namespace WebKit {
          * @read-only
          */
         get favicon(): Gdk.Texture;
+
+        /**
+         * Whether a page in the {@link WebKit.WebView} has a media element with
+         * Encrypted Media Extensions (EME) MediaKeys attached, i.e. it may be
+         * presenting DRM-protected content. This property becomes `true` as soon
+         * as MediaKeys are attached to a media element, independently of whether
+         * playback is running, and is set back to `false` once no media element
+         * has MediaKeys attached anymore.
+         * @since 2.56
+         * @read-only
+         * @default false
+         */
+        get has_protected_media(): boolean;
+
+        /**
+         * Whether a page in the {@link WebKit.WebView} has a media element with
+         * Encrypted Media Extensions (EME) MediaKeys attached, i.e. it may be
+         * presenting DRM-protected content. This property becomes `true` as soon
+         * as MediaKeys are attached to a media element, independently of whether
+         * playback is running, and is set back to `false` once no media element
+         * has MediaKeys attached anymore.
+         * @since 2.56
+         * @read-only
+         * @default false
+         */
+        get hasProtectedMedia(): boolean;
 
         /**
          * Whether the {@link WebKit.WebView} is controlled by automation tools (e.g. WebDriver, Selenium). This is
@@ -14290,6 +15719,59 @@ export namespace WebKit {
         execute_editing_command_with_argument(command: string, argument: string): void;
 
         /**
+         * Asynchronously get the application manifest of the currently loaded page.
+         * 
+         * The manifest is loaded from the `<link rel="manifest">` element of the main
+         * frame document, so this should be called once the page has finished loading,
+         * for example on `WebKit.WebView::load-changed` with {@link WebKit.LoadEvent.FINISHED}.
+         * 
+         * When the operation is finished, `callback` will be called. You can then call
+         * `webkit_web_view_get_application_manifest_finish()` to get the result of the operation.
+         * @param cancellable a {@link Gio.Cancellable} or `null` to ignore
+         * @since 2.56
+         */
+        get_application_manifest(cancellable: Gio.Cancellable | null): globalThis.Promise<ApplicationManifest | null>;
+
+        /**
+         * Asynchronously get the application manifest of the currently loaded page.
+         * 
+         * The manifest is loaded from the `<link rel="manifest">` element of the main
+         * frame document, so this should be called once the page has finished loading,
+         * for example on `WebKit.WebView::load-changed` with {@link WebKit.LoadEvent.FINISHED}.
+         * 
+         * When the operation is finished, `callback` will be called. You can then call
+         * `webkit_web_view_get_application_manifest_finish()` to get the result of the operation.
+         * @param cancellable a {@link Gio.Cancellable} or `null` to ignore
+         * @param callback a {@link Gio.AsyncReadyCallback} to call when the request is satisfied
+         * @since 2.56
+         */
+        get_application_manifest(cancellable: Gio.Cancellable | null, callback: Gio.AsyncReadyCallback<this> | null): void;
+
+        /**
+         * Asynchronously get the application manifest of the currently loaded page.
+         * 
+         * The manifest is loaded from the `<link rel="manifest">` element of the main
+         * frame document, so this should be called once the page has finished loading,
+         * for example on `WebKit.WebView::load-changed` with {@link WebKit.LoadEvent.FINISHED}.
+         * 
+         * When the operation is finished, `callback` will be called. You can then call
+         * `webkit_web_view_get_application_manifest_finish()` to get the result of the operation.
+         * @param cancellable a {@link Gio.Cancellable} or `null` to ignore
+         * @param callback a {@link Gio.AsyncReadyCallback} to call when the request is satisfied
+         * @since 2.56
+         */
+        get_application_manifest(cancellable: Gio.Cancellable | null, callback?: Gio.AsyncReadyCallback<this> | null): globalThis.Promise<ApplicationManifest | null> | void;
+
+        /**
+         * Finish an asynchronous operation started with `webkit_web_view_get_application_manifest()`.
+         * @param result a {@link Gio.AsyncResult}
+         * @returns the page {@link ApplicationManifest}, or `null`    if the page does not have a valid manifest or in case of error.
+         * @since 2.56
+         * @throws GLib.Error
+         */
+        get_application_manifest_finish(result: Gio.AsyncResult): ApplicationManifest | null;
+
+        /**
          * Get the presentation type of {@link WebKit.WebView} when created for automation.
          * @returns a {@link WebKit.AutomationBrowsingContextPresentation}.
          * @since 2.28
@@ -14308,7 +15790,8 @@ export namespace WebKit {
          * Gets the color that is used to draw the `web_view` background.
          * 
          * Gets the color that is used to draw the `web_view` background before
-         * the actual contents are rendered.
+         * the actual contents are rendered. By default the `web_view` background
+         * color is based on the system appearance.
          * For more information see also `webkit_web_view_set_background_color()`
          * @since 2.8
          */
@@ -14932,6 +16415,7 @@ export namespace WebKit {
          * @param message a {@link WebKit.UserMessage}
          * @param cancellable a {@link Gio.Cancellable} or `null` to ignore
          * @since 2.28
+         * @deprecated since 2.56
          */
         send_message_to_page(message: UserMessage, cancellable: Gio.Cancellable | null): globalThis.Promise<UserMessage>;
 
@@ -14946,6 +16430,7 @@ export namespace WebKit {
          * @param cancellable a {@link Gio.Cancellable} or `null` to ignore
          * @param callback A {@link Gio.AsyncReadyCallback} to call when the request is satisfied or `null`
          * @since 2.28
+         * @deprecated since 2.56
          */
         send_message_to_page(message: UserMessage, cancellable: Gio.Cancellable | null, callback: Gio.AsyncReadyCallback<this> | null): void;
 
@@ -14960,6 +16445,7 @@ export namespace WebKit {
          * @param cancellable a {@link Gio.Cancellable} or `null` to ignore
          * @param callback A {@link Gio.AsyncReadyCallback} to call when the request is satisfied or `null`
          * @since 2.28
+         * @deprecated since 2.56
          */
         send_message_to_page(message: UserMessage, cancellable: Gio.Cancellable | null, callback?: Gio.AsyncReadyCallback<this> | null): globalThis.Promise<UserMessage> | void;
 
@@ -14968,6 +16454,7 @@ export namespace WebKit {
          * @param result a {@link Gio.AsyncResult}
          * @returns a {@link WebKit.UserMessage} with the reply or `null` in case of error.
          * @since 2.28
+         * @deprecated since 2.56
          * @throws GLib.Error
          */
         send_message_to_page_finish(result: Gio.AsyncResult): UserMessage;
@@ -14978,11 +16465,13 @@ export namespace WebKit {
          * Sets the color that will be used to draw the `web_view` background before
          * the actual contents are rendered. Note that if the web page loaded in `web_view`
          * specifies a background color, it will take precedence over the `rgba` color.
-         * By default the `web_view` background color is opaque white.
-         * @param rgba a {@link Gdk.RGBA}
+         * By default the `web_view` background color is based on the system appearance.
+         * 
+         * Since 2.56, `null` can be passed to reset the background color to the default system appearance color.
+         * @param rgba a {@link Gdk.RGBA}, or `null` to reset to the default system appearance color
          * @since 2.8
          */
-        set_background_color(rgba: Gdk.RGBA): void;
+        set_background_color(rgba: Gdk.RGBA | null): void;
 
         /**
          * Set the camera capture state of a {@link WebKit.WebView}.
@@ -16106,6 +17595,8 @@ export namespace WebKit {
         interface SignalSignatures extends GObject.Object.SignalSignatures {
             "notify::autoplay": (pspec: GObject.ParamSpec) => void;
             "notify::custom-user-agent": (pspec: GObject.ParamSpec) => void;
+            "notify::global-privacy-control": (pspec: GObject.ParamSpec) => void;
+            "notify::upgrade-to-https-policy": (pspec: GObject.ParamSpec) => void;
         }
 
         // Constructor properties interface
@@ -16113,14 +17604,19 @@ export namespace WebKit {
             autoplay: AutoplayPolicy;
             custom_user_agent: string | null;
             customUserAgent: string | null;
+            global_privacy_control: GlobalPrivacyControlPolicy;
+            globalPrivacyControl: GlobalPrivacyControlPolicy;
+            upgrade_to_https_policy: UpgradeToHTTPSPolicy;
+            upgradeToHttpsPolicy: UpgradeToHTTPSPolicy;
         }
     }
 
     /**
      * View specific website policies.
      * 
-     * WebKitWebsitePolicies allows you to configure per-page policies,
-     * currently only autoplay and custom user agent policies are supported.
+     * WebKitWebsitePolicies allows you to configure per-page policies, currently
+     * autoplay, custom user agent, upgrade to HTTPS, and Global Privacy Control
+     * policies are supported.
      * @gir-type Class
      * @since 2.30
      */
@@ -16153,6 +17649,40 @@ export namespace WebKit {
          * @default null
          */
         get customUserAgent(): string | null;
+
+        /**
+         * How the Global Privacy Control (GPC) signal is configured.
+         * @since 2.56
+         * @construct-only
+         * @default WebKit.GlobalPrivacyControlPolicy.UNSET
+         */
+        get global_privacy_control(): GlobalPrivacyControlPolicy;
+
+        /**
+         * How the Global Privacy Control (GPC) signal is configured.
+         * @since 2.56
+         * @construct-only
+         * @default WebKit.GlobalPrivacyControlPolicy.UNSET
+         */
+        get globalPrivacyControl(): GlobalPrivacyControlPolicy;
+
+        /**
+         * How HTTP navigations governed by these {@link WebsitePolicies} are
+         * upgraded to HTTPS.
+         * @since 2.56
+         * @construct-only
+         * @default WebKit.UpgradeToHTTPSPolicy.KEEP_AS_REQUESTED
+         */
+        get upgrade_to_https_policy(): UpgradeToHTTPSPolicy;
+
+        /**
+         * How HTTP navigations governed by these {@link WebsitePolicies} are
+         * upgraded to HTTPS.
+         * @since 2.56
+         * @construct-only
+         * @default WebKit.UpgradeToHTTPSPolicy.KEEP_AS_REQUESTED
+         */
+        get upgradeToHttpsPolicy(): UpgradeToHTTPSPolicy;
 
         /**
          * Compile-time signal type information.
@@ -16194,6 +17724,20 @@ export namespace WebKit {
          * @since 2.54
          */
         get_custom_user_agent(): string | null;
+
+        /**
+         * Get the {@link WebsitePolicies.global_privacy_control} property.
+         * @returns the configured Global Privacy Control policy.
+         * @since 2.56
+         */
+        get_global_privacy_control(): GlobalPrivacyControlPolicy;
+
+        /**
+         * Get the {@link WebsitePolicies.upgrade_to_https_policy} property.
+         * @returns a {@link UpgradeToHTTPSPolicy}
+         * @since 2.56
+         */
+        get_upgrade_to_https_policy(): UpgradeToHTTPSPolicy;
     }
 
 
@@ -16202,6 +17746,8 @@ export namespace WebKit {
         interface SignalSignatures extends GObject.Object.SignalSignatures {
             "notify::fullscreen": (pspec: GObject.ParamSpec) => void;
             "notify::geometry": (pspec: GObject.ParamSpec) => void;
+            "notify::has-custom-geometry": (pspec: GObject.ParamSpec) => void;
+            "notify::is-popup": (pspec: GObject.ParamSpec) => void;
             "notify::locationbar-visible": (pspec: GObject.ParamSpec) => void;
             "notify::menubar-visible": (pspec: GObject.ParamSpec) => void;
             "notify::resizable": (pspec: GObject.ParamSpec) => void;
@@ -16214,6 +17760,10 @@ export namespace WebKit {
         interface ConstructorProps extends GObject.Object.ConstructorProps {
             fullscreen: boolean;
             geometry: Gdk.Rectangle;
+            has_custom_geometry: boolean;
+            hasCustomGeometry: boolean;
+            is_popup: boolean;
+            isPopup: boolean;
             locationbar_visible: boolean;
             locationbarVisible: boolean;
             menubar_visible: boolean;
@@ -16301,6 +17851,38 @@ export namespace WebKit {
          * @construct-only
          */
         get geometry(): Gdk.Rectangle;
+
+        /**
+         * Whether the window geometry was explicitly requested by the web page.
+         * @since 2.56
+         * @construct-only
+         * @default false
+         */
+        get has_custom_geometry(): boolean;
+
+        /**
+         * Whether the window geometry was explicitly requested by the web page.
+         * @since 2.56
+         * @construct-only
+         * @default false
+         */
+        get hasCustomGeometry(): boolean;
+
+        /**
+         * Whether the window was requested to be opened as a pop-up window.
+         * @since 2.56
+         * @construct-only
+         * @default false
+         */
+        get is_popup(): boolean;
+
+        /**
+         * Whether the window was requested to be opened as a pop-up window.
+         * @since 2.56
+         * @construct-only
+         * @default false
+         */
+        get isPopup(): boolean;
 
         /**
          * Whether the locationbar should be visible for the window.
@@ -16414,6 +17996,20 @@ export namespace WebKit {
          * Get the geometry the window should have on the screen when shown.
          */
         get_geometry(): Gdk.Rectangle;
+
+        /**
+         * Get whether the window geometry was explicitly requested by the web page.
+         * @returns `true` if the window geometry was explicitly requested or `false` otherwise.
+         * @since 2.56
+         */
+        get_has_custom_geometry(): boolean;
+
+        /**
+         * Get whether the window was requested to be opened as a pop-up window.
+         * @returns `true` if the window was requested as a pop-up or `false` otherwise.
+         * @since 2.56
+         */
+        get_is_popup(): boolean;
 
         /**
          * Get whether the window should have the locationbar visible or not.
@@ -16676,6 +18272,21 @@ export namespace WebKit {
         unref(): void;
     }
 
+
+    /**
+     * @gir-type Alias
+     */
+    type ApplicationManifestClass = typeof ApplicationManifest;
+
+    /**
+     * @gir-type Alias
+     */
+    type ApplicationManifestIconClass = typeof ApplicationManifestIcon;
+
+    /**
+     * @gir-type Alias
+     */
+    type ApplicationManifestShortcutClass = typeof ApplicationManifestShortcut;
 
     /**
      * @gir-type Alias
@@ -17020,6 +18631,43 @@ export namespace WebKit {
      * @gir-type Alias
      */
     type FormSubmissionRequestClass = typeof FormSubmissionRequest;
+
+    /**
+     * Information about a frame on a webpage.
+     * @gir-type Struct
+     * @since 2.56
+     */
+    abstract class FrameInfo {
+        static $gtype: GObject.GType<FrameInfo>;
+
+        // Methods
+        /**
+         * Whether or not this frame is the web site's main frame or a subframe.
+         * @since 2.56
+         */
+        is_main_frame(): boolean;
+
+        /**
+         * Atomically acquires a reference on the given `info`.
+         * 
+         * This function is MT-safe and may be called from any thread.
+         * @returns The same `info` with an additional reference.
+         * @since 2.56
+         */
+        ref(): FrameInfo;
+
+        /**
+         * Atomically releases a reference on the given `info`.
+         * 
+         * If the reference was the last, the resources associated with
+         * the `info` are freed.
+         * 
+         * This function is MT-safe and may be called from any thread.
+         * @since 2.56
+         */
+        unref(): void;
+    }
+
 
     /**
      * @gir-type Alias
@@ -17542,6 +19190,21 @@ export namespace WebKit {
         get_request(): URIRequest;
 
         /**
+         * Gets the frame that requested the navigation.
+         * @returns a {@link WebKit.FrameInfo} or `null`
+         * @since 2.56
+         */
+        get_source_frame_info(): FrameInfo | null;
+
+        /**
+         * Gets the frame in which to display the new content or `null`
+         * if the target of the navigation is a new window.
+         * @returns a {@link WebKit.FrameInfo} or `null`
+         * @since 2.56
+         */
+        get_target_frame_info(): FrameInfo | null;
+
+        /**
          * Returns whether the `navigation` was redirected.
          * @returns `true` if the original navigation was redirected, `false` otherwise.
          * @since 2.20
@@ -18044,6 +19707,75 @@ export namespace WebKit {
     type URISchemeResponseClass = typeof URISchemeResponse;
 
     /**
+     * Helper to construct user agent strings.
+     * 
+     * {@link WebKit.UserAgent} is a boxed type that allows configuring the user agent type
+     * (such as mobile or desktop) and optional application name and version details,
+     * and generating a standard user agent string for use in {@link WebKit.Settings} or {@link WebKit.WebsitePolicies}.
+     * 
+     * Construct it using `webkit_user_agent_new()` or `webkit_user_agent_new_with_application_details()`,
+     * then call `webkit_user_agent_to_string()`, and pass the result to `webkit_settings_set_user_agent()`.
+     * @gir-type Struct
+     * @since 2.56
+     */
+    class UserAgent {
+        static $gtype: GObject.GType<UserAgent>;
+
+        // Constructors
+        constructor(type: UserAgentType);
+
+        static ["new"](type: UserAgentType): UserAgent;
+
+        static new_with_application_details(type: UserAgentType, application_name: string | null, application_version: string | null): UserAgent;
+
+        // Methods
+        /**
+         * Get the application name of `user_agent`.
+         * @returns the application name, or `null`.
+         * @since 2.56
+         */
+        get_application_name(): string | null;
+
+        /**
+         * Get the application version of `user_agent`.
+         * @returns the application version, or `null`.
+         * @since 2.56
+         */
+        get_application_version(): string | null;
+
+        /**
+         * Get the {@link WebKit.UserAgentType} of `user_agent`.
+         * @returns the {@link WebKit.UserAgentType} of `user_agent`.
+         * @since 2.56
+         */
+        get_user_agent_type(): UserAgentType;
+
+        /**
+         * Atomically increments the reference count of `user_agent` by one.
+         * @returns The passed in {@link WebKit.UserAgent}
+         * @since 2.56
+         */
+        ref(): UserAgent;
+
+        /**
+         * Construct and return the user agent string for `user_agent`.
+         * @returns the user agent string.
+         * @since 2.56
+         */
+        to_string(): string;
+
+        /**
+         * Atomically decrements the reference count of `user_agent` by one.
+         * 
+         * If the reference count drops to 0, all memory allocated by the {@link WebKit.UserAgent} is
+         * released.
+         * @since 2.56
+         */
+        unref(): void;
+    }
+
+
+    /**
      * A compiled set of rules which are applied to resource loads.
      * @gir-type Struct
      * @since 2.24
@@ -18186,6 +19918,11 @@ export namespace WebKit {
      * @gir-type Alias
      */
     type WebExtensionClass = typeof WebExtension;
+
+    /**
+     * @gir-type Alias
+     */
+    type WebExtensionContextClass = typeof WebExtensionContext;
 
     /**
      * Represents a way to specify a group of URLs for use in WebExtensions.
@@ -18434,8 +20171,9 @@ export namespace WebKit {
          * Gets the size of the data of types `types` in a {@link WebKit.WebsiteData}.
          * 
          * Note that currently the data size is only known for the {@link WebKit.WebsiteDataTypes.DISK_CACHE},
-         * {@link WebKit.WebsiteDataTypes.LOCAL_STORAGE}, {@link WebKit.WebsiteDataTypes.INDEXEDDB_DATABASES} and
-         * {@link WebKit.WebsiteDataTypes.DOM_CACHE} data types, so for all other types 0 will be returned.
+         * {@link WebKit.WebsiteDataTypes.LOCAL_STORAGE}, {@link WebKit.WebsiteDataTypes.INDEXEDDB_DATABASES},
+         * {@link WebKit.WebsiteDataTypes.DOM_CACHE}, and {@link WebKit.WebsiteDataTypes.FILE_SYSTEM} data types,
+         * so for all other types 0 will be returned.
          * @param types a bitmask  of {@link WebKit.WebsiteDataTypes}
          * @returns the size of `website_data` for the given `types`.
          * @since 2.16

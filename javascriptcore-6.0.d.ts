@@ -177,7 +177,7 @@ export namespace JavaScriptCore {
      * Like `jsc_get_micro_version()`, but from the headers used at
      * application compile time, rather than from the library linked
      * against at application run time.
-     * @default 5
+     * @default 2
      */
     const MICRO_VERSION: number;
 
@@ -185,7 +185,7 @@ export namespace JavaScriptCore {
      * Like `jsc_get_minor_version()`, but from the headers used at
      * application compile time, rather than from the library linked
      * against at application run time.
-     * @default 54
+     * @default 55
      */
     const MINOR_VERSION: number;
 
